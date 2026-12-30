@@ -40,175 +40,188 @@ const BASE=`albero,ombrello,chitarra,vulcano,biblioteca,semaforo,farfalla,dentis
 
 const HARD=`nostalgia,ipocrisia,metamorfosi,paradosso,miraggio,eredità,dogana,baratto,alibi,indizio,pregiudizio,rimorso,rimpianto,vendetta,perdono,destino,orgoglio,umiltà,pazienza,avarizia,invidia,pigrizia,superstizione,coincidenza,equivoco,pettegolezzo,compromesso,promessa,tradimento,fedeltà,libertà,giustizia,democrazia,censura,propaganda,utopia,carisma,talento,istinto,intuito,memoria,oblio,abitudine,noia,euforia,malinconia,angoscia,sollievo,stupore,imbarazzo,timidezza,sfacciataggine,ironia,sarcasmo,metafora,proverbio,enigma,rebus,anagramma,acronimo,sinonimo,prefisso,apostrofo,parentesi,sillaba,rima,prologo,epilogo,trama,colpo di scena,anteprima,replica,sipario,platea,suggeritore,controfigura,doppiatore,plagio,brevetto,mutuo,ipoteca,caparra,bancarotta,inflazione,dividendo,pensione,liquidazione,tredicesima,straordinario,sindacato,appalto,amnistia,querela,testamento,imputato,movente,latitante,ostaggio,riscatto,contrabbando,borseggio,raggiro,intercettazione,quarantena,anticorpo,vaccino,anestesia,diagnosi,sintomo,allergia,insonnia,sonnambulo,vertigine,miopia,daltonismo,amnesia,placebo,trapianto,fisioterapia,fotosintesi,letargo,migrazione,evoluzione,fossile,stalattite,arcipelago,penisola,delta,savana,tundra,palude,solstizio,equinozio,meridiano,equatore,gravità,attrito,inerzia,ossigeno,mercurio,diamante,ambra,corallo,madreperla,mosaico,affresco,bassorilievo,acquedotto,anfiteatro,obelisco,geroglifico,pergamena,papiro,inchiostro,calamaio,giullare,menestrello,eremita,pellegrino,nomade,mercenario,armistizio,tregua,assedio,imboscata,catapulta,balestra,armatura,stemma,dinastia,abdicazione,esilio,ballottaggio,dimissioni,diplomazia,ambasciatore,embargo,frontiera,anagrafe,burocrazia,timbro,delega,proroga,scadenza,preavviso,parsimonia,sperpero,mancia,elemosina,colletta,asta,saldo,scontrino,garanzia,rodaggio,collaudo,prototipo,ingranaggio,carrucola,manovella,cerniera,guarnizione,grondaia,soppalco,persiana,zerbino,ditale,gomitolo,telaio,orlo,asola,mestolo,colino,mattarello,spremiagrumi,lievito,soffritto,retrogusto,vendemmia,frantoio,alveare,letame,aratro,spaventapasseri,pergolato,innesto,potatura,apnea,bonaccia,zavorra,boa,molo,oblò,pedaggio,rotonda,cavalcavia,capolinea,coincidenza ferroviaria,fuso orario,passaporto,souvenir,itinerario,miccia,petardo,zampogna,carillon,metronomo,ritornello,bis,ovazione,fischio,moviola,fuorigioco,rimonta,spareggio,primato,podio,staffetta,gavetta,raccomandazione,scorciatoia,capriccio,dispetto,broncio,smorfia,occhiolino,pernacchia,ninnananna,filastrocca,scioglilingua,indovinello,scaramanzia,amuleto,oroscopo,profezia,presagio,miracolo,leggenda,mito,parabola,favola`.split(",");
 
-const DEF={n:2,time:60,pass:3,rounds:1,pen:true,sound:true,names:[],players:[],extra:""};
-let S={v:3,screen:"home",cfg:{...DEF}};
-let tick=null,audio=null,lock=null;
+
 const app=document.getElementById("app");
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const teamName=i=>S.cfg.names[i]?.trim()||"Squadra "+(i+1);
-const player=(t,p)=>S.cfg.players[t]?.[p]?.trim()||"Giocatore "+(p+1);
-const save=()=>{try{localStorage.setItem("intesa-cfg",JSON.stringify(S.cfg))}catch(e){}};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const rid=()=>Math.random().toString(36).slice(2,12).padEnd(10,"x");
 
-function beep(f,d=.15){if(!S.cfg.sound)return;try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+const guestRoom=(location.hash.match(/^#g-([a-z0-9]{8,})$/)||[])[1];
+const HOST=!guestRoom;
+const room=guestRoom||load("iv-room")||rid();
+if(HOST)keep("iv-room",room);
+const T="intesavincente2/"+room;
+const pid=load("iv-pid")||rid();keep("iv-pid",pid);
+const link=()=>location.href.split("#")[0]+"#g-"+room;
 
-function step(k,label,min,max,by,unit=""){return `<div class="row"><span>${label}</span><span class="step"><button data-a="step" data-k="${k}" data-d="${-by}" data-min="${min}" data-max="${max}" aria-label="Meno ${label}">−</button><b>${S.cfg[k]}${unit}</b><button data-a="step" data-k="${k}" data-d="${by}" data-min="${min}" data-max="${max}" aria-label="Più ${label}">+</button></span></div>`}
+const ROLES={1:"Indovina",2:"Parola e buzzer",3:"Solo parola"};
+let me=load("iv-me")||{name:"",team:0,slot:0};
+let db=null,online=false,joined=false;
+// stato della partita: lo decide solo il telefono del moderatore
+let G=(HOST&&load("iv-game"))||{phase:"lobby",cfg:{n:4,time:60,pass:3,rounds:1,pen:true,names:[]},turn:0,scores:[],players:{},deck:[],word:"",left:0,end:0,pts:0,passes:0,paused:false,seq:0,log:[]};
+let V=HOST?null:undefined,lastSeen=0,leftAt=0;
 
-function roles(){const t=S.turn%S.cfg.n,r=Math.floor(S.turn/S.cfg.n),z=3,g=r%z;return{t,g,a:(g+1)%z,b:(g+2)%z}}
+const teamName=(g,i)=>g.cfg.names[i]?.trim()||"Squadra "+(i+1);
+const active=g=>g.turn%g.cfg.n;
+const who=(g,t,s)=>Object.values(g.players).find(p=>p.team===t&&p.slot===s)?.name;
 
-const views={
-setup(){const c=S.cfg;return `<h1>L'Intesa Vincente</h1>
-<div class="card">${step("n","Numero di squadre",1,8,1)}${step("time","Tempo per turno",15,300,15,"s")}${step("pass","Passi per turno",0,20,1)}${step("rounds","Turni per squadra",1,10,1)}
-<label class="row"><span>Errore = −1 punto</span><input type="checkbox" data-c="pen" style="width:24px;height:24px" ${c.pen?"checked":""}></label>
-<label class="row"><span>Suoni</span><input type="checkbox" data-c="sound" style="width:24px;height:24px" ${c.sound?"checked":""}></label></div>
-${Array.from({length:c.n},(_,t)=>`<div class="card"><input data-team="${t}" aria-label="Nome squadra ${t+1}" placeholder="Nome squadra ${t+1}" value="${esc(c.names[t]||"")}" style="font-weight:700">${Array.from({length:3},(_,p)=>`<input data-team="${t}" data-p="${p}" aria-label="Squadra ${t+1}, giocatore ${p+1}" placeholder="Giocatore ${p+1}" value="${esc(c.players[t]?.[p]||"")}">`).join("")}</div>`).join("")}
-<div class="card"><span>Parole vostre (facoltative, separate da virgola)</span><textarea rows="2" data-extra>${esc(c.extra)}</textarea></div>
-<button class="main" data-a="start">Inizia la partita</button>
-<button data-a="share">📤 Invia il link “solo parola”</button>
-<button data-a="home">Indietro</button>`},
-home(){return `<h1>L'Intesa Vincente</h1><p class="mut">Cosa fa questo telefono?</p>
-<button class="main" data-a="setup">🎛️ Comando la partita</button>
-<p class="mut">Chi deve indovinare non apre niente e non guarda.</p>`},
-watch(){return `<div id="live"></div>`},
-ready(){const {t,g,a,b}=roles();return `<p class="mut">Turno ${S.turn+1} di ${S.cfg.n*S.cfg.rounds}</p><h1>${esc(teamName(t))}</h1>
-<div class="card"><h2>Indovina: ${esc(player(t,g))}</h2><h2>Suggeriscono: ${esc(player(t,a))} e ${esc(player(t,b))}</h2></div>
-<p class="mut">I due suggeritori guardano la parola. Chi indovina non deve vederla. I due dicono una parola a testa, alternandosi.</p>
-<button data-a="share">📤 Invia il link “solo parola”</button>
-<button class="main" data-a="go">Mostra la parola e parti</button><button data-a="quit">Termina partita</button>`},
-play(){const {t}=roles(),left=S.paused?S.left:Math.max(0,S.end-Date.now());return `<div class="row"><b>${esc(teamName(t))}</b><b>Punti: ${S.pts}</b></div>
-<div class="timer ${left<=10000?"low":""}" id="tm">${Math.ceil(left/1000)}</div>
-${S.paused?`<div class="word">🔔 Rispondi!</div><button class="ok" data-a="ok">✔ Esatta</button><button class="no" data-a="err">✘ Sbagliata</button><button data-a="resume">Annulla buzzer</button>`
-:`<div class="word">${esc(wordAt(S.idx))}</div><button class="buzz" data-a="buzz" aria-label="Buzzer: ferma il tempo">🔔</button><button data-a="pass" ${!S.passes?"disabled":""}>Passo (${S.passes})</button>`}`},
-end(){const {t}=roles(),last=S.turn+1>=S.cfg.n*S.cfg.rounds;return `<h1>Tempo scaduto!</h1><h2>${esc(teamName(t))}: ${S.pts} punti</h2>
-<div class="card"><ul>${S.log.map(([w,r])=>`<li class="row"><span>${esc(w)}</span><span>${r}</span></li>`).join("")||"<li class='mut'>Nessuna parola</li>"}</ul></div>
-<button class="main" data-a="next">${last?"Vedi la classifica":"Prossimo turno"}</button>`},
-final(){const r=S.scores.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s),w=r.filter(x=>x.s===r[0].s);return `<h1>Classifica</h1><h2>${S.cfg.n===1?"Partita finita!":w.length>1?"Parità in testa!":"Vince "+esc(teamName(r[0].i))+"! 🏆"}</h2>
-<div class="card">${r.map(x=>`<div class="row"><span>${esc(teamName(x.i))}</span><b>${x.s}</b></div>`).join("")}</div>
-<button class="main" data-a="start">Rivincita</button><button data-a="setup">Cambia squadre</button>`}
-};
-
-// stanza condivisa: sta nel link per la sola parola (#p-xxxx)
-const hashRoom=(location.hash.match(/^#p-([a-z0-9]{8,})$/)||[])[1];
-let room=hashRoom;
-if(!room){try{room=localStorage.getItem("intesa-room")}catch(e){}
- if(!room){room=Math.random().toString(36).slice(2,12).padEnd(10,"x");try{localStorage.setItem("intesa-room",room)}catch(e){}}}
-const viewLink=()=>location.href.split("#")[0]+"#p-"+room;
-const topic="intesavincente/"+room;
-let db=null,live=null,dbState="wait",syncError=false,pending=null,sending=false;
-
-// chi comanda scrive lo stato, gli altri telefoni lo leggono
-function publish(){
- if(!db||!["ready","play","end","final"].includes(S.screen))return;
- const {t,g}=roles();
- pending={screen:S.screen,team:teamName(t),guesser:player(t,g),word:S.screen==="play"&&!S.paused?wordAt(S.idx):"",paused:!!S.paused,end:S.screen==="play"?S.end:0,pts:S.pts||0};
- flush();
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function nextWord(){
+ if(!G.deck.length){const e=shuffle([...new Set(BASE)]),h=shuffle(HARD.filter(w=>!BASE.includes(w))),n=Math.min(e.length,h.length);G.deck=shuffle([...e.slice(0,n),...h.slice(0,n)])}
+ G.word=G.deck.pop();G.seq++;
 }
-function flush(){
- if(!pending||!db?.connected)return;
- db.publish(topic,JSON.stringify(pending),{retain:true,qos:1});pending=null;
-}
-function drawLive(){
- const el=document.getElementById("live");if(!el)return;
- const d=live,note=t=>`<p class="mut">${t}</p>`;
- if(dbState==="wait")el.innerHTML=note("Collegamento in corso…");
- else if(dbState==="off")el.innerHTML=note("Non riesco a collegarmi. Controlla la connessione e ricarica.");
- else if(!d)el.innerHTML=note("Aspetta che inizi la partita…");
- else{
-  const left=Math.max(0,Math.ceil((d.end-Date.now())/1000));
-  let body;
-  if(d.screen==="play"&&d.paused)body=`<div class="word">🔔 Buzzer!</div>`;
-  else if(d.screen==="play"&&left)body=`<div class="timer ${left<=10?"low":""}">${left}</div><div class="word">${esc(d.word)}</div>`;
-  else if(d.screen==="play"||d.screen==="end")body=`<h2>Tempo scaduto! Punti: ${Number(d.pts)||0}</h2>`;
-  else if(d.screen==="final")body=`<h2>Partita finita!</h2>`;
-  else body=note("Preparatevi…");
-  const html=`<h1>${esc(d.team)}</h1>${note("Indovina "+esc(d.guesser)+": non deve guardare!")}${body}`;
-  if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}
+const leftNow=()=>G.paused?G.left:Math.max(0,G.end-Date.now());
+
+function snapshot(){const {deck,end,...s}=G;s.left=G.phase==="play"?leftNow():0;return s}
+function publish(){if(!HOST)return;keep("iv-game",G);if(db?.connected)db.publish(T+"/state",JSON.stringify(snapshot()),{retain:true})}
+function finish(){G.scores[active(G)]=(G.scores[active(G)]||0)+G.pts;G.phase="turnend";G.paused=false;G.log.push([G.word,"⏱"])}
+
+// azioni di gioco: arrivano dal giocatore 2 di turno oppure dal moderatore
+function act(a){
+ if(G.phase==="ready"&&a==="go"){G.phase="play";G.pts=0;G.log=[];G.passes=G.cfg.pass;G.paused=false;G.end=Date.now()+G.cfg.time*1000;nextWord()}
+ else if(G.phase==="play"){
+  if(!G.paused&&leftNow()<=0)finish();
+  else if(a==="buzz"&&!G.paused){G.left=leftNow();G.paused=true}
+  else if(a==="resume"&&G.paused){G.end=Date.now()+G.left;G.paused=false}
+  else if((a==="ok"||a==="err")&&G.paused){if(a==="ok")G.pts++;else if(G.cfg.pen)G.pts--;G.log.push([G.word,a==="ok"?"✔":"✘"]);nextWord();G.end=Date.now()+G.left;G.paused=false}
+  else if(a==="pass"&&!G.paused&&G.passes){G.passes--;G.log.push([G.word,"passo"]);nextWord()}
+  else return;
  }
+ else if(G.phase==="turnend"&&a==="next"){G.turn++;G.phase=G.turn>=G.cfg.n*G.cfg.rounds?"final":"ready"}
+ else return;
+ publish();render();
 }
-setInterval(drawLive,200);
+function send(a){
+ if(HOST)return act(a);
+ if(db?.connected)db.publish(T+"/act",JSON.stringify({pid,a,seq:V.seq,phase:V.phase,paused:V.paused}),{qos:1});
+}
+function sendMe(){
+ if(!joined||!me.name.trim()||!me.slot&&!HOST)return;
+ if(HOST){G.players[pid]={...me,name:me.name.trim()};publish()}
+ else if(db?.connected)db.publish(T+"/p/"+pid,JSON.stringify(me),{retain:true,qos:1});
+}
+function addPlayer(id,p){
+ if(!p){delete G.players[id];return}
+ const t=p.team|0,s=p.slot|0;if(t<0||t>=G.cfg.n||s<1||s>3)return;
+ const taken=Object.entries(G.players).some(([k,q])=>k!==id&&q.team===t&&q.slot===s);
+ if(!taken)G.players[id]={name:String(p.name).slice(0,20),team:t,slot:s};
+}
+
 function connect(){
- if(!window.mqtt){dbState="off";return}
+ if(!window.mqtt)return;
  db=window.mqtt.connect("wss://broker.emqx.io:8084/mqtt",{reconnectPeriod:2000});
- db.on("connect",()=>{dbState="on";if(S.screen==="watch")db.subscribe(topic);else publish()});
- db.on("message",(t,m)=>{try{live=JSON.parse(String(m))}catch(e){}});
- db.on("close",()=>{dbState="wait"});
-}
-function render(){
- app.innerHTML=(syncError&&!["home","watch"].includes(S.screen)?`<p class="mut low">Gli altri telefoni non ricevono la parola.</p>`:"")+views[S.screen]();
- drawLive();
+ db.on("connect",()=>{online=true;
+  if(HOST){db.subscribe([T+"/p/+",T+"/act"]);publish()}else{db.subscribe(T+"/state");sendMe()}
+  render()});
+ db.on("close",()=>{online=false});
+ db.on("message",(topic,m)=>{
+  let d=null;try{if(String(m))d=JSON.parse(String(m))}catch(e){return}
+  if(!HOST){if(!d)return;V=d;lastSeen=Date.now();leftAt=Date.now();return render()}
+  if(topic.startsWith(T+"/p/")){addPlayer(topic.split("/").pop(),d);publish();return render()}
+  const p=G.players[d?.pid];
+  if(p&&p.slot===2&&p.team===active(G)&&d.seq===G.seq&&d.phase===G.phase&&d.paused===G.paused)act(d.a);
+ });
 }
 
-let cache={key:null,deck:[]};
-function wordAt(i){
- const key=S.code+"|"+S.cfg.extra;
- if(cache.key!==key){
-  let x=+S.code*7919+1;
-  const rnd=()=>{x=(x+0x6D2B79F5)|0;let t=Math.imul(x^x>>>15,1|x);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
-  const mix=l=>{for(let i=l.length-1;i>0;i--){const j=rnd()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
-  const extra=[...new Set(S.cfg.extra.split(/[,\n]/).map(w=>w.trim()).filter(Boolean))];
-  const seen=new Set(extra);
-  const uniq=l=>l.filter(w=>!seen.has(w)&&seen.add(w));
-  const hard=mix(uniq(HARD)),easy=mix(uniq(BASE)),deck=mix(extra);
-  // metà facili e metà difficili, in ordine del tutto casuale
-  const n=Math.min(easy.length,hard.length);
-  deck.push(...mix([...easy.slice(0,n),...hard.slice(0,n)]));
-  cache={key,deck};
+const btn=(a,t,c="",x="")=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
+const step=(k,label,min,max,by,unit="")=>`<div class="row"><span>${label}</span><span class="step">${btn("cfg","−","",`data-k="${k}" data-d="${-by}" data-min="${min}" data-max="${max}" aria-label="Meno ${label}"`)}<b>${G.cfg[k]}${unit}</b>${btn("cfg","+","",`data-k="${k}" data-d="${by}" data-min="${min}" data-max="${max}" aria-label="Più ${label}"`)}</span></div>`;
+
+function picker(g){
+ return `<div class="card"><input data-name aria-label="Il tuo nome" placeholder="Il tuo nome" maxlength="20" value="${esc(me.name)}">${Array.from({length:g.cfg.n},(_,t)=>`<b>${esc(teamName(g,t))}</b>${[1,2,3].map(s=>{
+  const taken=Object.entries(g.players).find(([k,q])=>k!==pid&&q.team===t&&q.slot===s);
+  const mine=me.team===t&&me.slot===s;
+  return btn("pick",`${mine?"✔ ":""}${s}. ${ROLES[s]}${taken?" — "+esc(taken[1].name):""}`,mine?"main":"",`data-t="${t}" data-s="${s}" ${taken?"disabled":""}`)}).join("")}`).join("")}</div>`;
+}
+const table=g=>`<div class="card">${Array.from({length:g.cfg.n},(_,t)=>({t,s:g.scores[t]||0})).sort((a,b)=>b.s-a.s).map(x=>`<div class="row"><span>${esc(teamName(g,x.t))}</span><b>${x.s}</b></div>`).join("")}</div>`;
+
+// schermata di gioco, diversa per ogni ruolo
+function game(g){
+ const t=active(g),mine=joined&&me.team===t?me.slot:0;
+ const sees=mine===2||mine===3||(HOST&&mine!==1),cmd=mine===2||HOST;
+ let h=`<div class="row"><b>${esc(teamName(g,t))}</b><b>Punti: ${g.phase==="play"?g.pts:g.scores[t]||0}</b></div>
+ <p class="mut">${joined&&me.slot?`Tu: ${esc(me.name)}, ${esc(teamName(g,me.team))}, ${ROLES[me.slot]}`:HOST?"Tu: moderatore":""}</p>`;
+ if(g.phase==="ready")h+=`<div class="card"><h2>Tocca a ${esc(teamName(g,t))}</h2>${[1,2,3].map(s=>`<div class="row"><span>${ROLES[s]}</span><b>${esc(who(g,t,s)||"—")}</b></div>`).join("")}</div>${cmd?btn("go","▶ Parti","main"):`<p class="mut">Aspettate il via.</p>`}`;
+ else if(g.phase==="play"){
+  h+=`<div class="timer" id="tm">${Math.ceil(g.left/1000)}</div>`;
+  if(g.paused)h+=`<h2>🔔 Buzzer!</h2>`;
+  if(sees)h+=`<div class="word">${esc(g.word)}</div>`;
+  else h+=`<div class="word">${mine===1?"Indovina!":"In gioco…"}</div>`;
+  // il moderatore che indovina ha solo il buzzer, se c'è chi comanda
+  if(HOST&&mine===1&&who(g,t,2))h+=g.paused?"":btn("buzz","🔔","buzz",'aria-label="Buzzer"');
+  else if(cmd)h+=g.paused?btn("ok","✔ Esatta","ok")+btn("err","✘ Sbagliata","no")+btn("resume","Annulla buzzer")
+   :btn("buzz","🔔","buzz",'aria-label="Buzzer"')+btn("pass",`Passo (${g.passes})`,"",g.passes?"":"disabled");
  }
- return cache.deck[i%cache.deck.length];
+ else if(g.phase==="turnend")h+=`<h1>Tempo scaduto!</h1><h2>${g.pts} punti</h2><div class="card">${g.log.map(([w,r])=>`<div class="row"><span>${esc(w)}</span><span>${r}</span></div>`).join("")}</div>${HOST?btn("next",g.turn+1>=g.cfg.n*g.cfg.rounds?"Classifica finale":"Prossima squadra","main"):""}`;
+ else h+=`<h1>Classifica finale 🏆</h1>`;
+ return h+(g.phase==="play"?"":table(g));
 }
-const nextWord=()=>{S.idx++};
-const newCode=()=>String(1000+Math.random()*9000|0);
 
-async function wake(){try{lock=await navigator.wakeLock?.request("screen")}catch(e){}}
-function run(){clearInterval(tick);let last=0;tick=setInterval(()=>{
- if(S.screen!=="play"||S.paused)return;
- const left=S.end-Date.now();
- if(left<=0)return finish();
- const s=Math.ceil(left/1000),el=document.getElementById("tm");
- if(el){el.textContent=s;el.classList.toggle("low",s<=10)}
- if(s<=5&&s!==last){last=s;beep(700,.1)}
-},100)}
-function finish(){clearInterval(tick);S.log.push([wordAt(S.idx),"⏱"]);S.scores[roles().t]+=S.pts;S.screen="end";beep(220,.8);lock?.release().catch(()=>{});publish();render();scrollTo(0,0)}
+function view(){
+ if(HOST){
+  if(G.phase==="lobby")return `<h1>L'Intesa Vincente</h1><p class="mut">Sei il moderatore. Tieni questa pagina aperta per tutta la partita.</p>
+  <div class="card">${step("n","Squadre",1,8,1)}${step("time","Tempo",15,300,15,"s")}${step("pass","Passi",0,20,1)}${step("rounds","Turni per squadra",1,10,1)}
+  <label class="row"><span>Errore = −1 punto</span><input type="checkbox" data-pen style="width:24px;height:24px" ${G.cfg.pen?"checked":""}></label>
+  ${Array.from({length:G.cfg.n},(_,t)=>`<input data-team="${t}" aria-label="Nome squadra ${t+1}" placeholder="Nome squadra ${t+1}" value="${esc(G.cfg.names[t]||"")}">`).join("")}</div>
+  ${btn("share","📤 Invia il link ai giocatori","main")}<h2>Giochi anche tu? Scegli il posto</h2>${picker(G)}${btn("solo","Faccio solo il moderatore")}
+  ${btn("start","Inizia la partita","main")}`;
+  return game(G)+`<div class="card"><p class="mut">Moderatore</p>${btn("share","📤 Invia il link")}${G.phase==="play"?btn("redo","Annulla e rifai il turno"):""}${btn("new",G.phase==="final"?"Nuova partita":"Termina partita")}</div>`;
+ }
+ if(!V)return `<h1>L'Intesa Vincente</h1><p class="mut">Collegamento al moderatore…</p>`;
+ const here=V.players[pid];
+ if(here&&joined)return V.phase==="lobby"?`<h1>Ci sei!</h1><div class="card"><h2>${esc(teamName(V,here.team))}</h2><h2>${ROLES[here.slot]}</h2></div><p class="mut">Aspetta che il moderatore inizi.</p>${btn("leave","Cambia posto")}`
+  :game(V)+btn("leave","Cambia posto");
+ return `<h1>Scegli il tuo posto</h1>${picker(V)}${joined?`<p class="mut">Invio in corso…</p>`:""}`;
+}
+let shown="";
+function render(){
+ const h=view()+(online?"":`<p class="mut">Connessione in corso… controlla internet.</p>`);
+ if(h===shown)return;
+ const f=document.activeElement;
+ if(f&&f.matches("input[type=text],input:not([type])")&&shown)return; // non disturbare chi scrive
+ app.innerHTML=shown=h;
+}
 
 app.addEventListener("click",e=>{
  const el=e.target.closest("button[data-a]");if(!el)return;
- const a=el.dataset.a;
- if(a==="step"){const d=el.dataset,k=d.k;S.cfg[k]=Math.min(+d.max,Math.max(+d.min,S.cfg[k]+ +d.d));save();return render()}
- if(a==="start"){save();S={screen:"ready",cfg:S.cfg,turn:0,scores:Array(S.cfg.n).fill(0),code:newCode(),idx:-1,v:3}}
- else if(a==="go"){S.screen="play";S.pts=0;S.passes=S.cfg.pass;S.log=[];S.paused=false;S.end=Date.now()+S.cfg.time*1000;nextWord();beep(880);wake();run()}
- else if(a==="buzz"){if(Date.now()>=S.end)return finish();S.left=S.end-Date.now();S.paused=true;S.lockUntil=Date.now()+600;beep(330,.6)}
- else if(a==="resume"){S.end=Date.now()+S.left;S.paused=false}
- else if(a==="home"){clearInterval(tick);S.screen="home"}
- else if(a==="share"){const u=viewLink();
-  if(navigator.share)navigator.share({title:"Intesa Vincente: la parola",url:u}).catch(()=>{});
-  else navigator.clipboard.writeText(u).then(()=>el.textContent="Link copiato ✔").catch(()=>{el.textContent=u});
-  return}
- else if(a==="ok"||a==="pass"||a==="err"){
-  if(!S.paused&&Date.now()>=S.end)return finish();
-  if(S.lockUntil>Date.now())return;S.lockUntil=Date.now()+350;
-  if(a==="ok"){S.pts++;S.log.push([wordAt(S.idx),"✔"]);beep(1200)}
-  else if(a==="pass"){if(!S.passes)return;S.passes--;S.log.push([wordAt(S.idx),"passo"]);beep(500)}
-  else{if(S.cfg.pen)S.pts--;S.log.push([wordAt(S.idx),"✘"]);beep(180,.3)}
-  nextWord();if(S.paused){S.end=Date.now()+S.left;S.paused=false}}
- else if(a==="next"){S.turn++;S.screen=S.turn>=S.cfg.n*S.cfg.rounds?"final":"ready"}
- else if(a==="quit")S.screen="setup";
- else if(a==="setup")S.screen="setup";
- publish();render();scrollTo(0,0);
+ const a=el.dataset.a,d=el.dataset;document.activeElement?.blur?.();
+ if(a==="cfg"){G.cfg[d.k]=Math.min(+d.max,Math.max(+d.min,G.cfg[d.k]+ +d.d));
+  for(const[k,p]of Object.entries(G.players))if(p.team>=G.cfg.n)delete G.players[k];publish()}
+ else if(a==="pick"){if(!me.name.trim()){el.textContent="Scrivi prima il tuo nome ☝️";return}
+  me={name:me.name.trim(),team:+d.t,slot:+d.s};keep("iv-me",me);joined=true;sendMe()}
+ else if(a==="solo"){me={...me,slot:0};joined=false;delete G.players[pid];keep("iv-me",me);publish()}
+ else if(a==="leave"){joined=false;me={...me,slot:0};keep("iv-me",me);db?.publish(T+"/p/"+pid,"",{retain:true,qos:1})}
+ else if(a==="start"){Object.assign(G,{phase:"ready",turn:0,scores:[],deck:[]});publish()}
+ else if(a==="redo"){G.phase="ready";G.paused=false;publish()}
+ else if(a==="new"){G.phase="lobby";publish()}
+ else if(a==="share"){const u=link();if(navigator.share)navigator.share({title:"Intesa Vincente",url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>el.textContent="Link copiato ✔").catch(()=>el.textContent=u);return}
+ else send(a);
+ render();
 });
-app.addEventListener("input",e=>{const d=e.target.dataset,v=e.target.value,c=S.cfg;
- if(d.team!==undefined){if(d.p===undefined)c.names[d.team]=v;else(c.players[d.team]||=[])[d.p]=v}
- else if("extra"in d){c.extra=v}
- else if(d.c)c[d.c]=e.target.checked;
- save()});
+app.addEventListener("input",e=>{const d=e.target.dataset,v=e.target.value;
+ if("name"in d){me.name=v;keep("iv-me",me)}
+ else if(d.team!==undefined){G.cfg.names[d.team]=v;publish()}
+ else if("pen"in d){G.cfg.pen=e.target.checked;publish()}
+});
 
-window.claude?.hot?.snapshot(()=>S);
-function boot(data){
- if(data&&data.v===3)S=data;
- else try{Object.assign(S.cfg,JSON.parse(localStorage.getItem("intesa-cfg"))||{})}catch(e){}
- if(hashRoom)S.screen="watch";else if(S.screen==="watch")S.screen="home";
- render();if(S.screen==="play")run();
- connect();
-}
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+// il moderatore controlla il tempo e ritrasmette lo stato ogni secondo
+let n=0;
+setInterval(()=>{
+ if(HOST){
+  if(G.phase==="play"&&!G.paused&&leftNow()<=0){finish();publish();render()}
+  if(++n%5===0)publish();
+  if(G.phase==="play")G.left=leftNow();
+ }
+ const g=HOST?G:V,el=document.getElementById("tm");
+ if(g&&el){const l=HOST?leftNow():g.paused?g.left:Math.max(0,g.left-(Date.now()-leftAt));el.textContent=Math.ceil(l/1000);el.classList.toggle("low",l<=10000)}
+},200);
+async function wake(){try{await navigator.wakeLock?.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});
+app.addEventListener("click",wake,{once:true});
+
+if(G.players[pid]&&HOST)joined=true;
+if(!HOST&&me.slot)joined=true;
+render();connect();
 </script>
 </body>
 </html>
