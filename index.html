@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>L'Intesa Vincente</title>
-<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="mqtt.min.js"></script>
 <meta name="claude:search" content="Gioco di parole a squadre in italiano, ispirato al gioco finale dell'intesa vincente. Due compagni suggeriscono una parola alternandosi e il terzo indovina, con timer, pulsante passo e classifica. Si impostano squadre, nomi e durata.">
 <style>
 :root{--bg:#0d1b4c;--card:#18286b;--ink:#fff;--mut:#b9c4f0;--acc:#ffc93c;--ok:#1fa86b;--no:#d64550;--pass:#4a5bc4}
@@ -31,6 +31,8 @@ button:disabled{opacity:.35}
 .buzz{align-self:center;width:170px;height:170px;border-radius:50%;font-size:4.5rem;background:radial-gradient(circle at 35% 30%,#ff6b6b,#b3121f);border:10px solid #cfd5ee;box-shadow:0 10px 0 #7d86b0;margin:8px 0}
 .buzz:active{transform:translateY(8px);box-shadow:0 2px 0 #7d86b0}
 li{list-style:none}
+.seat{text-align:left;font-size:1rem}
+.seat small{display:block;font-weight:400;opacity:.85}
 </style>
 </head>
 <body>
@@ -39,6 +41,7 @@ li{list-style:none}
 const BASE=`albero,ombrello,chitarra,vulcano,biblioteca,semaforo,farfalla,dentista,castello,frigorifero,aquilone,pinguino,valigia,cuscino,candela,martello,specchio,orologio,bicicletta,cappello,gelato,pizza,montagna,spiaggia,faro,ponte,treno,aereo,sottomarino,astronauta,pirata,mago,fantasma,vampiro,sirena,drago,unicorno,dinosauro,elefante,giraffa,canguro,delfino,squalo,polpo,tartaruga,lumaca,ape,formica,ragno,pipistrello,gufo,pappagallo,pavone,riccio,scoiattolo,volpe,lupo,orso,cammello,zebra,coccodrillo,serpente,rana,gabbiano,cigno,fragola,anguria,banana,ananas,limone,carciofo,peperone,zucca,fungo,carota,cipolla,aglio,basilico,formaggio,mozzarella,lasagna,risotto,tiramisù,panettone,pandoro,torrone,cioccolato,biscotto,miele,marmellata,caffè,spumante,forchetta,cucchiaio,pentola,padella,grattugia,cavatappi,tovaglia,divano,armadio,lampada,tappeto,tenda,camino,scala,ascensore,balcone,cantina,soffitta,doccia,lavatrice,aspirapolvere,televisore,telecomando,telefono,tastiera,stampante,fotocamera,microfono,cuffie,zaino,portafoglio,chiave,lucchetto,forbici,colla,matita,gomma,righello,quaderno,lavagna,mappamondo,bussola,calamita,lente,binocolo,termometro,siringa,cerotto,stampella,occhiali,guanto,sciarpa,cravatta,stivale,ciabatta,pigiama,costume,anello,collana,corona,spada,scudo,freccia,paracadute,mongolfiera,elicottero,razzo,satellite,cometa,eclissi,arcobaleno,fulmine,neve,nebbia,valanga,terremoto,deserto,oasi,isola,cascata,grotta,ghiacciaio,foresta,lago,fiume,oceano,luna,stella,pianeta,ospedale,farmacia,scuola,museo,teatro,cinema,circo,stadio,piscina,palestra,mercato,panetteria,edicola,aeroporto,stazione,porto,prigione,banca,chiesa,campanile,piramide,colosseo,fontana,statua,labirinto,giostra,altalena,scivolo,aquario,cuoco,pompiere,poliziotto,postino,idraulico,elettricista,falegname,contadino,pescatore,fornaio,barbiere,sarto,giudice,avvocato,maestro,pilota,marinaio,fotografo,pittore,scultore,giornalista,veterinario,bagnino,arbitro,portiere,calcio,tennis,sci,pattinaggio,scherma,pugilato,maratona,scacchi,domino,puzzle,tombola,carnevale,Natale,Pasqua,Ferragosto,matrimonio,compleanno,vacanza,trasloco,sciopero,esame,pagella,compito,intervallo,regalo,sorpresa,segreto,bugia,sogno,incubo,paura,coraggio,gelosia,nostalgia,amicizia,fortuna,silenzio,eco,ombra,risata,bacio,abbraccio,starnuto,singhiozzo,sbadiglio,solletico,lentiggine,baffi,barba,ombelico,ginocchio,gomito,tatuaggio,parrucca,maschera,burattino,aquila,tesoro,mappa,naufrago,robot,alieno,cavaliere,principessa,strega,gigante,nano,folletto,presepe,befana,calza,carbone,brindisi,fuochi d'artificio,coriandoli,palloncino,clacson,parcheggio,autostrada,casello,benzina,ruota,volante,casco,monopattino,tandem,funivia,gondola,zattera,ancora,vela,remo,amo,rete,canna da pesca,tenda da campeggio,sacco a pelo,torcia,fiammifero,estintore,sveglia,clessidra,calendario,francobollo,cartolina,busta,giornale,romanzo,poesia,fumetto,dizionario,enciclopedia,spartito,violino,tamburo,flauto,pianoforte,fisarmonica,arpa,tromba`.split(",");
 
 const HARD=`nostalgia,ipocrisia,metamorfosi,paradosso,miraggio,eredità,dogana,baratto,alibi,indizio,pregiudizio,rimorso,rimpianto,vendetta,perdono,destino,orgoglio,umiltà,pazienza,avarizia,invidia,pigrizia,superstizione,coincidenza,equivoco,pettegolezzo,compromesso,promessa,tradimento,fedeltà,libertà,giustizia,democrazia,censura,propaganda,utopia,carisma,talento,istinto,intuito,memoria,oblio,abitudine,noia,euforia,malinconia,angoscia,sollievo,stupore,imbarazzo,timidezza,sfacciataggine,ironia,sarcasmo,metafora,proverbio,enigma,rebus,anagramma,acronimo,sinonimo,prefisso,apostrofo,parentesi,sillaba,rima,prologo,epilogo,trama,colpo di scena,anteprima,replica,sipario,platea,suggeritore,controfigura,doppiatore,plagio,brevetto,mutuo,ipoteca,caparra,bancarotta,inflazione,dividendo,pensione,liquidazione,tredicesima,straordinario,sindacato,appalto,amnistia,querela,testamento,imputato,movente,latitante,ostaggio,riscatto,contrabbando,borseggio,raggiro,intercettazione,quarantena,anticorpo,vaccino,anestesia,diagnosi,sintomo,allergia,insonnia,sonnambulo,vertigine,miopia,daltonismo,amnesia,placebo,trapianto,fisioterapia,fotosintesi,letargo,migrazione,evoluzione,fossile,stalattite,arcipelago,penisola,delta,savana,tundra,palude,solstizio,equinozio,meridiano,equatore,gravità,attrito,inerzia,ossigeno,mercurio,diamante,ambra,corallo,madreperla,mosaico,affresco,bassorilievo,acquedotto,anfiteatro,obelisco,geroglifico,pergamena,papiro,inchiostro,calamaio,giullare,menestrello,eremita,pellegrino,nomade,mercenario,armistizio,tregua,assedio,imboscata,catapulta,balestra,armatura,stemma,dinastia,abdicazione,esilio,ballottaggio,dimissioni,diplomazia,ambasciatore,embargo,frontiera,anagrafe,burocrazia,timbro,delega,proroga,scadenza,preavviso,parsimonia,sperpero,mancia,elemosina,colletta,asta,saldo,scontrino,garanzia,rodaggio,collaudo,prototipo,ingranaggio,carrucola,manovella,cerniera,guarnizione,grondaia,soppalco,persiana,zerbino,ditale,gomitolo,telaio,orlo,asola,mestolo,colino,mattarello,spremiagrumi,lievito,soffritto,retrogusto,vendemmia,frantoio,alveare,letame,aratro,spaventapasseri,pergolato,innesto,potatura,apnea,bonaccia,zavorra,boa,molo,oblò,pedaggio,rotonda,cavalcavia,capolinea,coincidenza ferroviaria,fuso orario,passaporto,souvenir,itinerario,miccia,petardo,zampogna,carillon,metronomo,ritornello,bis,ovazione,fischio,moviola,fuorigioco,rimonta,spareggio,primato,podio,staffetta,gavetta,raccomandazione,scorciatoia,capriccio,dispetto,broncio,smorfia,occhiolino,pernacchia,ninnananna,filastrocca,scioglilingua,indovinello,scaramanzia,amuleto,oroscopo,profezia,presagio,miracolo,leggenda,mito,parabola,favola`.split(",");
+
 
 
 const app=document.getElementById("app");
@@ -51,20 +54,24 @@ const guestRoom=(location.hash.match(/^#g-([a-z0-9]{8,})$/)||[])[1];
 const HOST=!guestRoom;
 const room=guestRoom||load("iv-room")||rid();
 if(HOST)keep("iv-room",room);
-const T="intesavincente2/"+room;
+const T="intesavincente3/"+room;
 const pid=load("iv-pid")||rid();keep("iv-pid",pid);
 const link=()=>location.href.split("#")[0]+"#g-"+room;
 
-const ROLES={1:"Indovina",2:"Parola e buzzer",3:"Solo parola"};
-let me=load("iv-me")||{name:"",team:0,slot:0};
-let db=null,online=false,joined=false;
+const ROLES={1:"indovina",2:"suggerisce",3:"suggerisce"};
+const DESC={1:"Buzzer, +1, −1 e passo. Non vede la parola",2:"Vede solo la parola da far indovinare",3:"Vede solo la parola da far indovinare"};
+let me=load("iv3-me")||{name:"",seats:{}};
+let editing=false,lastTap=0;
+let db=null,online=false;
 // stato della partita: lo decide solo il telefono del moderatore
-let G=(HOST&&load("iv-game"))||{phase:"lobby",cfg:{n:4,time:60,pass:3,rounds:1,pen:true,names:[]},turn:0,scores:[],players:{},deck:[],word:"",left:0,end:0,pts:0,passes:0,paused:false,seq:0,log:[]};
+let G=(HOST&&load("iv3-game"))||{phase:"lobby",cfg:{n:4,time:60,pass:3,rounds:1,pen:true,names:[]},turn:0,scores:[],players:{},deck:[],word:"",left:0,end:0,pts:0,passes:0,paused:false,seq:0,log:[]};
 let V=HOST?null:undefined,lastSeen=0,leftAt=0;
 
 const teamName=(g,i)=>g.cfg.names[i]?.trim()||"Squadra "+(i+1);
 const active=g=>g.turn%g.cfg.n;
-const who=(g,t,s)=>Object.values(g.players).find(p=>p.team===t&&p.slot===s)?.name;
+const who=(g,t,s)=>Object.values(g.players).find(p=>p.seats[t]===s)?.name;
+const takenBy=(g,t,s)=>Object.entries(g.players).find(([k,p])=>k!==pid&&p.seats[t]===s);
+const mySeats=g=>Object.entries(g.players[pid]?.seats||{}).map(([t,s])=>`${esc(teamName(g,+t))}, giocatore ${s} (${ROLES[s]})`);
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function nextWord(){
@@ -74,10 +81,10 @@ function nextWord(){
 const leftNow=()=>G.paused?G.left:Math.max(0,G.end-Date.now());
 
 function snapshot(){const {deck,end,...s}=G;s.left=G.phase==="play"?leftNow():0;return s}
-function publish(){if(!HOST)return;keep("iv-game",G);if(db?.connected)db.publish(T+"/state",JSON.stringify(snapshot()),{retain:true})}
+function publish(){if(!HOST)return;keep("iv3-game",G);if(db?.connected)db.publish(T+"/state",JSON.stringify(snapshot()),{retain:true})}
 function finish(){G.scores[active(G)]=(G.scores[active(G)]||0)+G.pts;G.phase="turnend";G.paused=false;G.log.push([G.word,"⏱"])}
 
-// azioni di gioco: arrivano dal giocatore 2 di turno oppure dal moderatore
+// azioni di gioco: arrivano dal giocatore 1 di turno oppure dal moderatore
 function act(a){
  if(G.phase==="ready"&&a==="go"){G.phase="play";G.pts=0;G.log=[];G.passes=G.cfg.pass;G.paused=false;G.end=Date.now()+G.cfg.time*1000;nextWord()}
  else if(G.phase==="play"){
@@ -97,15 +104,16 @@ function send(a){
  if(db?.connected)db.publish(T+"/act",JSON.stringify({pid,a,seq:V.seq,phase:V.phase,paused:V.paused}),{qos:1});
 }
 function sendMe(){
- if(!joined||!me.name.trim()||!me.slot&&!HOST)return;
- if(HOST){G.players[pid]={...me,name:me.name.trim()};publish()}
- else if(db?.connected)db.publish(T+"/p/"+pid,JSON.stringify(me),{retain:true,qos:1});
+ if(!me.name.trim())return;
+ if(HOST){addPlayer(pid,me);publish()}
+ else if(db?.connected)db.publish(T+"/p/"+pid,Object.keys(me.seats).length?JSON.stringify(me):"",{retain:true,qos:1});
 }
+// un telefono può avere un posto in più squadre (chi gioca due volte)
 function addPlayer(id,p){
- if(!p){delete G.players[id];return}
- const t=p.team|0,s=p.slot|0;if(t<0||t>=G.cfg.n||s<1||s>3)return;
- const taken=Object.entries(G.players).some(([k,q])=>k!==id&&q.team===t&&q.slot===s);
- if(!taken)G.players[id]={name:String(p.name).slice(0,20),team:t,slot:s};
+ const seats={};
+ for(const[t,s]of Object.entries(p?.seats||{}))
+  if(+t>=0&&+t<G.cfg.n&&[1,2,3].includes(s)&&!Object.entries(G.players).some(([k,q])=>k!==id&&q.seats[t]===s))seats[+t]=s;
+ if(Object.keys(seats).length)G.players[id]={name:String(p.name).slice(0,20),seats};else delete G.players[id];
 }
 
 function connect(){
@@ -117,10 +125,12 @@ function connect(){
  db.on("close",()=>{online=false});
  db.on("message",(topic,m)=>{
   let d=null;try{if(String(m))d=JSON.parse(String(m))}catch(e){return}
-  if(!HOST){if(!d)return;V=d;lastSeen=Date.now();leftAt=Date.now();return render()}
+  if(!HOST){if(!d)return;V=d;lastSeen=Date.now();leftAt=Date.now();
+   for(const t in me.seats)if(takenBy(V,+t,me.seats[t]))delete me.seats[t];
+   return render()}
   if(topic.startsWith(T+"/p/")){addPlayer(topic.split("/").pop(),d);publish();return render()}
   const p=G.players[d?.pid];
-  if(p&&p.slot===2&&p.team===active(G)&&d.seq===G.seq&&d.phase===G.phase&&d.paused===G.paused)act(d.a);
+  if(p&&p.seats[active(G)]===1&&d.seq===G.seq&&d.phase===G.phase&&d.paused===G.paused)act(d.a);
  });
 }
 
@@ -128,29 +138,26 @@ const btn=(a,t,c="",x="")=>`<button data-a="${a}" class="${c}" ${x}>${t}</button
 const step=(k,label,min,max,by,unit="")=>`<div class="row"><span>${label}</span><span class="step">${btn("cfg","−","",`data-k="${k}" data-d="${-by}" data-min="${min}" data-max="${max}" aria-label="Meno ${label}"`)}<b>${G.cfg[k]}${unit}</b>${btn("cfg","+","",`data-k="${k}" data-d="${by}" data-min="${min}" data-max="${max}" aria-label="Più ${label}"`)}</span></div>`;
 
 function picker(g){
- return `<div class="card"><input data-name aria-label="Il tuo nome" placeholder="Il tuo nome" maxlength="20" value="${esc(me.name)}">${Array.from({length:g.cfg.n},(_,t)=>`<b>${esc(teamName(g,t))}</b>${[1,2,3].map(s=>{
-  const taken=Object.entries(g.players).find(([k,q])=>k!==pid&&q.team===t&&q.slot===s);
-  const mine=me.team===t&&me.slot===s;
-  return btn("pick",`${mine?"✔ ":""}${s}. ${ROLES[s]}${taken?" — "+esc(taken[1].name):""}`,mine?"main":"",`data-t="${t}" data-s="${s}" ${taken?"disabled":""}`)}).join("")}`).join("")}</div>`;
+ return `<div class="card"><input data-name aria-label="Il tuo nome" placeholder="Il tuo nome" maxlength="20" value="${esc(me.name)}"><p class="mut">Se giochi due volte, scegli un posto anche in un'altra squadra.</p>${Array.from({length:g.cfg.n},(_,t)=>`<b>${esc(teamName(g,t))}</b>${[1,2,3].map(s=>{
+  const o=takenBy(g,t,s),mine=me.seats[t]===s,label=o?esc(o[1].name):mine?"✔ "+esc(me.name):"";
+  return btn(o&&HOST?"free":"pick",`Giocatore ${s}: ${ROLES[s]}${label?" — "+label:""}${o&&HOST?" ✕":""}<small>${DESC[s]}</small>`,"seat"+(mine&&!o?" main":""),`data-t="${t}" data-s="${s}" ${o?`data-p="${esc(o[0])}"`:""} ${o&&!HOST?"disabled":""}`)}).join("")}`).join("")}</div>`;
 }
 const table=g=>`<div class="card">${Array.from({length:g.cfg.n},(_,t)=>({t,s:g.scores[t]||0})).sort((a,b)=>b.s-a.s).map(x=>`<div class="row"><span>${esc(teamName(g,x.t))}</span><b>${x.s}</b></div>`).join("")}</div>`;
 
 // schermata di gioco, diversa per ogni ruolo
 function game(g){
- const t=active(g),mine=joined&&me.team===t?me.slot:0;
- const sees=mine===2||mine===3||(HOST&&mine!==1),cmd=mine===2||HOST;
+ const t=active(g),mine=g.players[pid]?.seats[t]||0;
+ const sees=mine===2||mine===3||(HOST&&!mine),cmd=mine===1||(HOST&&!who(g,t,1));
  let h=`<div class="row"><b>${esc(teamName(g,t))}</b><b>Punti: ${g.phase==="play"?g.pts:g.scores[t]||0}</b></div>
- <p class="mut">${joined&&me.slot?`Tu: ${esc(me.name)}, ${esc(teamName(g,me.team))}, ${ROLES[me.slot]}`:HOST?"Tu: moderatore":""}</p>`;
- if(g.phase==="ready")h+=`<div class="card"><h2>Tocca a ${esc(teamName(g,t))}</h2>${[1,2,3].map(s=>`<div class="row"><span>${ROLES[s]}</span><b>${esc(who(g,t,s)||"—")}</b></div>`).join("")}</div>${cmd?btn("go","▶ Parti","main"):`<p class="mut">Aspettate il via.</p>`}`;
+ <p class="mut">${mySeats(g).join("<br>")||(HOST?"Tu: moderatore":"")}</p>`;
+ if(g.phase==="ready")h+=`<div class="card"><h2>Tocca a ${esc(teamName(g,t))}</h2>${[1,2,3].map(s=>`<div class="row"><span>Giocatore ${s}: ${ROLES[s]}</span><b>${esc(who(g,t,s)||"—")}</b></div>`).join("")}</div>${cmd||HOST?btn("go","▶ Parti","main"):`<p class="mut">Aspettate il via.</p>`}`;
  else if(g.phase==="play"){
   h+=`<div class="timer" id="tm">${Math.ceil(g.left/1000)}</div>`;
   if(g.paused)h+=`<h2>🔔 Buzzer!</h2>`;
   if(sees)h+=`<div class="word">${esc(g.word)}</div>`;
   else h+=`<div class="word">${mine===1?"Indovina!":"In gioco…"}</div>`;
-  // il moderatore che indovina ha solo il buzzer, se c'è chi comanda
-  if(HOST&&mine===1&&who(g,t,2))h+=g.paused?"":btn("buzz","🔔","buzz",'aria-label="Buzzer"');
-  else if(cmd)h+=g.paused?btn("ok","✔ Esatta","ok")+btn("err","✘ Sbagliata","no")+btn("resume","Annulla buzzer")
-   :btn("buzz","🔔","buzz",'aria-label="Buzzer"')+btn("pass",`Passo (${g.passes})`,"",g.passes?"":"disabled");
+  if(cmd)h+=g.paused?btn("ok","✔ Indovinata +1","ok")+btn("err",g.cfg.pen?"✘ Sbagliata −1":"✘ Sbagliata","no")+btn("resume","Annulla buzzer")
+   :btn("buzz","🔔","buzz",'aria-label="Buzzer: ferma il tempo"')+btn("pass",`Passo (${g.passes})`,"",g.passes?"":"disabled");
  }
  else if(g.phase==="turnend")h+=`<h1>Tempo scaduto!</h1><h2>${g.pts} punti</h2><div class="card">${g.log.map(([w,r])=>`<div class="row"><span>${esc(w)}</span><span>${r}</span></div>`).join("")}</div>${HOST?btn("next",g.turn+1>=g.cfg.n*g.cfg.rounds?"Classifica finale":"Prossima squadra","main"):""}`;
  else h+=`<h1>Classifica finale 🏆</h1>`;
@@ -163,15 +170,14 @@ function view(){
   <div class="card">${step("n","Squadre",1,8,1)}${step("time","Tempo",15,300,15,"s")}${step("pass","Passi",0,20,1)}${step("rounds","Turni per squadra",1,10,1)}
   <label class="row"><span>Errore = −1 punto</span><input type="checkbox" data-pen style="width:24px;height:24px" ${G.cfg.pen?"checked":""}></label>
   ${Array.from({length:G.cfg.n},(_,t)=>`<input data-team="${t}" aria-label="Nome squadra ${t+1}" placeholder="Nome squadra ${t+1}" value="${esc(G.cfg.names[t]||"")}">`).join("")}</div>
-  ${btn("share","📤 Invia il link ai giocatori","main")}<h2>Giochi anche tu? Scegli il posto</h2>${picker(G)}${btn("solo","Faccio solo il moderatore")}
+  ${btn("share","📤 Invia il link ai giocatori","main")}<h2>Giochi anche tu? Scegli il posto</h2>${picker(G)}<p class="mut">Per liberare un posto occupato, toccalo.</p>${btn("freeall","Libera tutti i posti")}
   ${btn("start","Inizia la partita","main")}`;
   return game(G)+`<div class="card"><p class="mut">Moderatore</p>${btn("share","📤 Invia il link")}${G.phase==="play"?btn("redo","Annulla e rifai il turno"):""}${btn("new",G.phase==="final"?"Nuova partita":"Termina partita")}</div>`;
  }
  if(!V)return `<h1>L'Intesa Vincente</h1><p class="mut">Collegamento al moderatore…</p>`;
- const here=V.players[pid];
- if(here&&joined)return V.phase==="lobby"?`<h1>Ci sei!</h1><div class="card"><h2>${esc(teamName(V,here.team))}</h2><h2>${ROLES[here.slot]}</h2></div><p class="mut">Aspetta che il moderatore inizi.</p>${btn("leave","Cambia posto")}`
-  :game(V)+btn("leave","Cambia posto");
- return `<h1>Scegli il tuo posto</h1>${picker(V)}${joined?`<p class="mut">Invio in corso…</p>`:""}`;
+ const mine=mySeats(V);
+ if(mine.length&&!editing)return (V.phase==="lobby"?`<h1>Ci sei, ${esc(me.name)}!</h1><div class="card">${mine.map(x=>`<h2>${x}</h2>`).join("")}</div><p class="mut">Aspetta che il moderatore inizi.</p>`:game(V))+(V.phase==="play"?"":btn("edit","Cambia o aggiungi posto"));
+ return `<h1>Scegli il tuo posto</h1>${picker(V)}${mine.length?btn("done","Fatto","main"):""}`;
 }
 let shown="";
 function render(){
@@ -186,20 +192,30 @@ app.addEventListener("click",e=>{
  const el=e.target.closest("button[data-a]");if(!el)return;
  const a=el.dataset.a,d=el.dataset;document.activeElement?.blur?.();
  if(a==="cfg"){G.cfg[d.k]=Math.min(+d.max,Math.max(+d.min,G.cfg[d.k]+ +d.d));
-  for(const[k,p]of Object.entries(G.players))if(p.team>=G.cfg.n)delete G.players[k];publish()}
+  for(const[k,p]of Object.entries(G.players))addPlayer(k,p);publish()}
  else if(a==="pick"){if(!me.name.trim()){el.textContent="Scrivi prima il tuo nome ☝️";return}
-  me={name:me.name.trim(),team:+d.t,slot:+d.s};keep("iv-me",me);joined=true;sendMe()}
- else if(a==="solo"){me={...me,slot:0};joined=false;delete G.players[pid];keep("iv-me",me);publish()}
- else if(a==="leave"){joined=false;me={...me,slot:0};keep("iv-me",me);db?.publish(T+"/p/"+pid,"",{retain:true,qos:1})}
+  const t=+d.t,s=+d.s;me.name=me.name.trim();
+  if(me.seats[t]===s)delete me.seats[t];else me.seats[t]=s;
+  keep("iv3-me",me);sendMe()}
+ else if(a==="free"||a==="freeall"){
+  for(const k of a==="free"?[d.p]:Object.keys(G.players)){
+   if(a==="free")delete G.players[k]?.seats[d.t];
+   if(a==="freeall"||!Object.keys(G.players[k]?.seats||{}).length)delete G.players[k];
+   if(k!==pid)db?.publish(T+"/p/"+k,G.players[k]?JSON.stringify(G.players[k]):"",{retain:true,qos:1});
+  }
+  if(a==="freeall"){me.seats={};keep("iv3-me",me)}
+  publish()}
+ else if(a==="edit")editing=true;
+ else if(a==="done")editing=false;
  else if(a==="start"){Object.assign(G,{phase:"ready",turn:0,scores:[],deck:[]});publish()}
  else if(a==="redo"){G.phase="ready";G.paused=false;publish()}
  else if(a==="new"){G.phase="lobby";publish()}
  else if(a==="share"){const u=link();if(navigator.share)navigator.share({title:"Intesa Vincente",url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>el.textContent="Link copiato ✔").catch(()=>el.textContent=u);return}
- else send(a);
+ else{if(Date.now()-lastTap<500)return;lastTap=Date.now();send(a)} // evita il doppio tocco
  render();
 });
 app.addEventListener("input",e=>{const d=e.target.dataset,v=e.target.value;
- if("name"in d){me.name=v;keep("iv-me",me)}
+ if("name"in d){me.name=v;keep("iv3-me",me)}
  else if(d.team!==undefined){G.cfg.names[d.team]=v;publish()}
  else if("pen"in d){G.cfg.pen=e.target.checked;publish()}
 });
@@ -219,8 +235,7 @@ async function wake(){try{await navigator.wakeLock?.request("screen")}catch(e){}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});
 app.addEventListener("click",wake,{once:true});
 
-if(G.players[pid]&&HOST)joined=true;
-if(!HOST&&me.slot)joined=true;
+if(HOST)me.seats={...G.players[pid]?.seats};
 render();connect();
 </script>
 </body>
