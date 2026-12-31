@@ -76,7 +76,6 @@ img{display:block;object-fit:cover}
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 #fx b{position:absolute;left:50%;top:42%;font:400 6.5rem/1 Lilita,sans-serif;white-space:nowrap;color:var(--k);-webkit-text-stroke:16px var(--ink);paint-order:stroke fill;animation:boom .95s ease-out both}
 #fx i{position:absolute;top:-24px;width:12px;height:18px;border:2px solid var(--ink);border-radius:3px;animation:fall 2.4s ease-in both}
-.tally{display:grid;grid-template-columns:1fr auto auto;gap:10px 8px;align-items:center}.tally b{min-width:66px;text-align:center;font:400 1.4rem Lilita,sans-serif;border:3px solid var(--ink);border-radius:14px;padding:5px 8px;background:var(--ok)}.tally b.x{background:var(--no)}
 .shake{animation:shake .4s}.enter>*{animation:in .35s ease-out both}
 @keyframes spin{to{transform:rotate(1turn)}}
 @keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-9px) rotate(-3deg)}}
@@ -375,7 +374,6 @@ function podium(g){
  const title=r.length<2?"Partita finita!":top.length>1?"Pareggio in testa!":"Vincono: "+esc(teamName(g,r[0].t))+"!";
  return `<h1>${title}</h1><div class="pod">${p.map(x=>`<div style="${color(x.t)}"><span class="ic">${mascot(g,x.t)}</span>${esc(teamName(g,x.t))}<p style="height:${[0,140,100,72][pos(x)]}px">${x.s}<small>${pos(x)}° posto</small></p></div>`).join("")}</div>${table(g,r.slice(3),pos)}`;
 }
-const tally=g=>`<div class="card tally">${Array.from({length:g.cfg.n},(_,t)=>{const c=counts(g,t);return `<span class="pill">${tag(g,t)}</span><b aria-label="Esatte ${c.ok}">✔ ${c.ok}</b><b class="x" aria-label="Sbagliate ${c.no}">✘ ${c.no}</b>`}).join("")}</div>`;
 const wordCard=(w,c="")=>`<div class="word ${c}" style="--n:${Math.max(5,w.length/2,...w.split(" ").map(x=>x.length))}">${esc(w)}</div>`;
 // nei primi 15 secondi chi indovina può far ripartire il turno da capo
 const early=(g,left)=>g.cfg.time*1000-left<=15000;
@@ -394,25 +392,25 @@ function menu(g){
 }
 function game(g){
  const t=active(g),mine=g.players[pid]?.seats[t]||0;
- const cmd=commands(g),sees=mine===2||mine===3,board=HOST&&!mine;
+ const cmd=commands(g),sees=mine===2||mine===3,crowd=!mine&&g.cfg.pub!==false; // il pubblico segue la parola; punteggi segreti fino al podio
  const crew=`<div class="crew">${[1,2,3].map(s=>`<div><b>${esc(who(g,t,s)||"Libero")}</b><small>${ROLES[s]}</small></div>`).join("")}</div>`;
  if(g.phase==="final")return podium(g);
  if(g.phase==="ready")return `${EXIT}<div class="big">${mascot(g,t)}</div><h1>${mine?"Tocca a voi, ":"Tocca a: "}${esc(teamName(g,t))}!</h1>${crew}
   ${(mine||cmd)&&!ICONS[g.icons?.[t]]?`<div class="card">${chooser(g,t)}</div>`:""}
   ${mine?recorder(t):""}
-  ${!who(g,t,1)?`<div class="card"><h2>Manca chi indovina!</h2><p class="note">Qualcuno deve prendere il posto 1 di questa squadra.</p>${HOST?btn("skip","Salta questa squadra","quiet","data-ask"):""}</div>`:cmd?btn("go","Via!","go"):`<p class="note">${mine?"Pronti a suggerire: una parola a testa.":"Goditi lo spettacolo."}</p>`}${board?tally(g):table(g)}`;
- if(g.phase==="turnend")return `${EXIT}<div class="big">${mascot(g,t)}</div><h1>${esc(teamName(g,t))}: ${g.pts>0?"+":""}${g.pts} ${Math.abs(g.pts)===1?"punto":"punti"}</h1>
+  ${!who(g,t,1)?`<div class="card"><h2>Manca chi indovina!</h2><p class="note">Qualcuno deve prendere il posto 1 di questa squadra.</p>${HOST?btn("skip","Salta questa squadra","quiet","data-ask"):""}</div>`:cmd?btn("go","Via!","go"):`<p class="note">${mine?"Pronti a suggerire: una parola a testa.":"Tra poco si parte: goditi lo spettacolo."}</p>`}`;
+ if(g.phase==="turnend")return `${EXIT}<div class="big">${mascot(g,t)}</div><h1>${mine?`${esc(teamName(g,t))}: ${g.pts>0?"+":""}${g.pts} ${Math.abs(g.pts)===1?"punto":"punti"}`:"Tempo scaduto!"}</h1>
   ${HOST?btn("next",g.turn+1>=g.cfg.n*g.cfg.rounds?"Vai al podio":"Prossima squadra","go"):`<p class="note">Il moderatore fa partire la prossima squadra.</p>`}
-  ${board?tally(g):`<div class="card">${g.log.map(([w,r])=>`<div class="row"><span>${esc(w)}</span><b>${r}</b></div>`).join("")}</div>${table(g)}`}`;
- let h=`<div class="row">${EXIT}<span class="pill" style="flex:1">${tag(g,t)}</span><span class="pts">${g.pts} pt</span></div>
+  ${mine?`<div class="card">${g.log.map(([w,r])=>`<div class="row"><span>${esc(w)}</span><b>${r}</b></div>`).join("")}</div>`:`<p class="note">Quanti punti hanno fatto? Lo scoprirete sul podio.</p>`}`;
+ let h=`<div class="row">${EXIT}<span class="pill" style="flex:1">${tag(g,t)}</span>${mine?`<span class="pts">${g.pts} pt</span>`:""}</div>
  <div class="clock"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="15.915" style="r:15.915px"/><circle class="lv" cx="22" cy="22" r="15.915" pathLength="100"/></svg><span id="tm"></span></div>`;
- if(sees)h+=wordCard(g.word);
+ if(sees||crowd)h+=wordCard(g.word);
  else if(g.paused&&mine)h+=wordCard("Dilla!");
  else if(mine)h+=`<p class="note">Ascolta i compagni e premi quando la sai.</p>`;
  if(cmd)h+=g.paused?btn("ok","Indovinata +1","ok")+btn("err",g.cfg.pen?"Sbagliata −1":"Sbagliata","no")+btn("resume","Buzzer premuto per sbaglio","quiet")
   :btn("buzz","BUZZ!","buzz",'aria-label="Buzzer: ferma il tempo"')+btn("pass",`Passo (${g.passes})`,"",g.passes?"":"disabled")+btn("restart","↺ Riparti da capo","quiet early","data-ask");
  else if(mine)h+=`<p class="note">${g.paused?`${esc(who(g,t,1)||"Chi indovina")} sta rispondendo!`:"Una parola a testa, senza dire quella sulla carta."}</p>`;
- if(!mine&&!cmd)h+=tally(g);
+ if(!mine)h+=crowd?`<p class="note">Shhh! Non ditela e non fatela vedere a chi indovina.</p>`:wordCard("In gioco");
  return h;
 }
 let opts=false;
@@ -421,7 +419,8 @@ function view(){
   if(G.phase==="lobby")return `${LOGO}<p class="note">Sei il moderatore: tieni questa pagina aperta per tutta la partita.</p>
   ${btn("share","Invita i giocatori","go")}
   <div class="card">${step("n","Squadre",1,7,1)}${step("time","Tempo",15,300,15,"s")}${step("pass","Passi",0,20,1)}${step("rounds","Turni a squadra",1,10,1)}
-  <label class="row"><span>Se sbagli, −1 punto</span><input type="checkbox" data-pen ${G.cfg.pen?"checked":""}></label></div>
+  <label class="row"><span>Se sbagli, −1 punto</span><input type="checkbox" data-pen ${G.cfg.pen?"checked":""}></label>
+  <label class="row"><span>Chi aspetta vede la parola</span><input type="checkbox" data-pub ${G.cfg.pub!==false?"checked":""}></label></div>
   ${picker(G)}<p class="note">Tocca un posto occupato per liberarlo.</p>${wordsPanel()}${btn("freeall","Libera posti, icone e buzzer","quiet",'data-ask')}
   <div class="bar" style="display:grid">${btn("start","Si gioca!","go")}</div>`;
   if(G.phase==="final")return game(G)+btn("new","Nuova partita","go")+(canBack()?btn("redo","Torna indietro e rifai l'ultimo turno","quiet","data-ask"):"");
@@ -512,6 +511,7 @@ app.addEventListener("input",e=>{const d=e.target.dataset,v=e.target.value;
  else if(d.team!==undefined){G.cfg.names[d.team]=v;publish()}
  else if("word"in d)draft=v;
  else if("cw"in d){CW.on=e.target.checked;saveWords();render()}
+ else if("pub"in d){G.cfg.pub=e.target.checked;publish()}
  else if("pen"in d){G.cfg.pen=e.target.checked;publish()}
 });
 
@@ -536,7 +536,7 @@ for(const k of ICONS)if(k.i)new Image().src=`img/${k.i}.webp`;
 render();connect();if(HOST)loadWords();
 
 // se è uscita una versione nuova, la pagina si aggiorna da sola
-const VER="6d0d2e4c";
+const VER="21b9ae15";
 async function update(){
  try{
   const v=(await(await fetch("version.txt?"+Date.now(),{cache:"no-store"})).text()).trim();
