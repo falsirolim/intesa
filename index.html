@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:2
 .go{background:var(--go);font-size:1.6rem;padding:17px}
 .ok{background:var(--ok);font-size:1.8rem;padding:24px}.no{background:var(--no);font-size:1.5rem;padding:18px}
 .quiet{font:500 1rem Fredoka,sans-serif;padding:9px 12px;box-shadow:0 3px 0 var(--ink)}
-.bk{padding:7px 14px;font-weight:600}main>.bk{align-self:flex-start;margin-bottom:-58px;z-index:1}.no2{background:#ffb3c0}.go2{background:var(--go)}
+.bk{padding:7px 14px;font-weight:600}main>.bk{align-self:flex-start;margin-bottom:-58px;z-index:1}.no2{background:#ffb3c0}.go2{background:var(--go)}button.sure{background:#d3122f;color:#fff;font-weight:700}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2}
 .step{display:flex;align-items:center;gap:8px}.step button{width:44px;height:44px;padding:0;background:var(--go);box-shadow:0 3px 0 var(--ink);font-size:1.5rem}
@@ -344,7 +344,7 @@ function back(){
 function menu(g){
  const again=canBack()?btn("redo",{play:"Ferma e rifai questo turno",turnend:"Rifai questo turno"}[g.phase]||"Torna indietro e rifai il turno prima","quiet","data-ask"):"";
  return `<div class="card">${HOST?`${g.phase==="ready"&&!commands(g)?btn("go","Dai tu il via a questa squadra","quiet"):""}${again}${btn("share","Invita altri giocatori","quiet")}${btn("new","Chiudi la partita per tutti","quiet no2","data-ask")}`
-  :`${g.phase==="play"?"":btn("edit","Cambia o aggiungi posto","quiet")}${btn("leave","Esci dalla squadra","quiet no2")}`}${btn("opts","Resta in partita","quiet go2")}</div>`;
+  :`${g.phase==="play"?"":btn("edit","Cambia o aggiungi posto","quiet")}${btn("leave","Esci dalla squadra","quiet no2")}`}${btn("opts","Chiudi opzioni","quiet go2")}</div>`;
 }
 function game(g){
  const t=active(g),mine=g.players[pid]?.seats[t]||0;
@@ -415,7 +415,7 @@ function clock(){
 app.addEventListener("click",e=>{
  const el=e.target.closest("button[data-a]");if(!el)return;
  const a=el.dataset.a,d=el.dataset,ready=unlock();if(a==="sound")return;
- if("ask"in d&&!d.sure){d.sure=1;el.textContent="Sicuro? Tocca di nuovo";return}
+ if("ask"in d&&!d.sure){d.sure=1;el.classList.add("sure");el.textContent="Sicuro? Tocca di nuovo";return}
  document.activeElement?.blur?.();if(a!=="opts")opts=false;
  if(a==="cfg"){G.cfg[d.k]=Math.min(+d.max,Math.max(+d.min,G.cfg[d.k]+ +d.d));
   for(const[k,p]of Object.entries(G.players))addPlayer(k,p);
@@ -475,7 +475,7 @@ for(const k of ICONS)if(k.i)new Image().src=`img/${k.i}.webp`;
 render();connect();
 
 // se è uscita una versione nuova, la pagina si aggiorna da sola
-const VER="f00b6ee4";
+const VER="2334e858";
 async function update(){
  try{
   const v=(await(await fetch("version.txt?"+Date.now(),{cache:"no-store"})).text()).trim();
