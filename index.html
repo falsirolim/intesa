@@ -152,13 +152,17 @@ function nextWord(){
   G.deck=shuffle([...shuffle([...SIMPLE]).slice(0,2*n),...shuffle([...BASE]).slice(0,2*n),...h]);
  }
  const mine=CW.on?customWords().filter(w=>!(G.usedC||[]).includes(w)):[];
- if(mine.length&&Math.random()<.2){G.word=mine[Math.random()*mine.length|0];G.usedC=[...(G.usedC||[]),G.word]}
+ if(!G.log.length){ // inizio turno: decide se e quando far uscire parole della compagnia
+  const k=Math.random()<(G.cHad===false?.9:.55)?(Math.random()<.25?2:1):0;
+  G.cHad=k>0;G.cAt=shuffle([0,1,2,3,4,5]).slice(0,k);
+ }
+ if(mine.length&&G.cAt?.includes(G.log.length)){G.word=mine[Math.random()*mine.length|0];G.usedC=[...(G.usedC||[]),G.word]}
  else G.word=G.deck.pop();
  G.seq++;
 }
 const leftNow=()=>G.paused?G.left:Math.max(0,G.end-Date.now());
 
-function snapshot(){const {deck,deckV,end,undo,usedC,...s}=G;s.left=G.phase==="play"?leftNow():0;return s}
+function snapshot(){const {deck,deckV,end,undo,usedC,cHad,cAt,...s}=G;s.left=G.phase==="play"?leftNow():0;return s}
 function publish(){if(!HOST)return;keep("iv3-game",G);if(db?.connected)db.publish(T+"/state",JSON.stringify(snapshot()),{retain:true})}
 function finish(){
  G.undo={turn:G.turn,scores:[...G.scores],stats:{...G.stats}};
@@ -522,7 +526,7 @@ for(const k of ICONS)if(k.i)new Image().src=`img/${k.i}.webp`;
 render();connect();if(HOST)loadWords();
 
 // se è uscita una versione nuova, la pagina si aggiorna da sola
-const VER="f48911c0";
+const VER="30ede752";
 async function update(){
  try{
   const v=(await(await fetch("version.txt?"+Date.now(),{cache:"no-store"})).text()).trim();
