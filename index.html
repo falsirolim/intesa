@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:2
 .go{background:var(--go);font-size:1.6rem;padding:17px}
 .ok{background:var(--ok);font-size:1.8rem;padding:24px}.no{background:var(--no);font-size:1.5rem;padding:18px}
 .quiet{font:500 1rem Fredoka,sans-serif;padding:9px 12px;box-shadow:0 3px 0 var(--ink)}
-.bk{padding:7px 14px;font-weight:600}main>.bk{align-self:flex-start;margin-bottom:-58px;z-index:1}.no2{background:#ffb3c0}.go2{background:var(--go)}button.sure{background:#d3122f;color:#fff;font-weight:700}
+.bk{padding:7px 14px;font-weight:600}main>.bk{align-self:flex-start;margin-bottom:-58px;z-index:1}.no2{background:#ffb3c0}[hidden]{display:none}.go2{background:var(--go)}button.sure{background:#d3122f;color:#fff;font-weight:700}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2}
 .step{display:flex;align-items:center;gap:8px}.step button{width:44px;height:44px;padding:0;background:var(--go);box-shadow:0 3px 0 var(--ink);font-size:1.5rem}
@@ -163,7 +163,7 @@ function finish(){
 
 // azioni di gioco: arrivano dal giocatore 1 di turno oppure dal moderatore
 function act(a){
- if(G.phase==="ready"&&a==="go"){G.phase="play";G.pts=0;G.log=[];G.passes=G.cfg.pass;G.paused=false;G.end=Date.now()+G.cfg.time*1000;nextWord()}
+ if((G.phase==="ready"&&a==="go")||(G.phase==="play"&&a==="restart")){G.phase="play";G.pts=0;G.log=[];G.passes=G.cfg.pass;G.paused=false;G.end=Date.now()+G.cfg.time*1000;nextWord()}
  else if(G.phase==="play"){
   if(!G.paused&&leftNow()<=0)finish();
   else if(a==="buzz"&&!G.paused){G.left=leftNow();G.paused=true}
@@ -213,7 +213,7 @@ function connect(){
   if(topic.startsWith(T+"/p/")){addPlayer(topic.split("/").pop(),d);publish();return render()}
   const p=G.players[d?.pid];
   if(d?.a==="icon"){if(p?.seats[d.t])setIcon(+d.t,+d.i);return}
-  if(p&&p.seats[active(G)]===1&&d.seq===G.seq&&d.phase===G.phase&&d.paused===G.paused)act(d.a);
+  if(p&&p.seats[active(G)]===1&&d.seq===G.seq&&d.phase===G.phase&&d.paused===G.paused&&(d.a!=="restart"||early(G,leftNow())))act(d.a);
  });
 }
 
@@ -333,6 +333,8 @@ function podium(g){
 }
 const tally=g=>`<div class="card tally">${Array.from({length:g.cfg.n},(_,t)=>{const c=counts(g,t);return `<span class="pill">${tag(g,t)}</span><b aria-label="Esatte ${c.ok}">✔ ${c.ok}</b><b class="x" aria-label="Sbagliate ${c.no}">✘ ${c.no}</b>`}).join("")}</div>`;
 const wordCard=(w,c="")=>`<div class="word ${c}" style="--n:${Math.max(5,w.length)}">${esc(w)}</div>`;
+// nei primi 15 secondi chi indovina può far ripartire il turno da capo (il moderatore sempre, dalle opzioni)
+const early=(g,left)=>g.cfg.time*1000-left<=15000;
 const EXIT=btn("opts","Esci","quiet bk");
 // si può sempre rifare l'ultimo turno: i punti tornano com'erano prima
 const canBack=()=>G.phase==="play"||(G.phase==="turnend"&&G.undo?.turn===G.turn)||(["ready","final"].includes(G.phase)&&G.undo&&G.undo.turn===G.turn-1);
@@ -343,7 +345,7 @@ function back(){
 }
 function menu(g){
  const again=canBack()?btn("redo",{play:"Ferma e rifai questo turno",turnend:"Rifai questo turno"}[g.phase]||"Torna indietro e rifai il turno prima","quiet","data-ask"):"";
- return `<div class="card">${HOST?`${g.phase==="ready"&&!commands(g)?btn("go","Dai tu il via a questa squadra","quiet"):""}${again}${btn("share","Invita altri giocatori","quiet")}${btn("new","Chiudi la partita per tutti","quiet no2","data-ask")}`
+ return `<div class="card">${HOST?`${g.phase==="ready"&&!commands(g)?btn("go","Dai tu il via a questa squadra","quiet"):""}${g.phase==="play"?btn("restart","↺ Riparti da capo, subito","quiet","data-ask"):""}${again}${btn("share","Invita altri giocatori","quiet")}${btn("new","Chiudi la partita per tutti","quiet no2","data-ask")}`
   :`${g.phase==="play"?"":btn("edit","Cambia o aggiungi posto","quiet")}${btn("leave","Esci dalla squadra","quiet no2")}`}${btn("opts","Chiudi opzioni","quiet go2")}</div>`;
 }
 function game(g){
@@ -364,7 +366,7 @@ function game(g){
  else if(g.paused&&mine)h+=wordCard("Dilla!");
  else if(mine)h+=`<p class="note">Ascolta i compagni e premi quando la sai.</p>`;
  if(cmd)h+=g.paused?btn("ok","Indovinata +1","ok")+btn("err",g.cfg.pen?"Sbagliata −1":"Sbagliata","no")+btn("resume","Buzzer premuto per sbaglio","quiet")
-  :btn("buzz","BUZZ!","buzz",'aria-label="Buzzer: ferma il tempo"')+btn("pass",`Passo (${g.passes})`,"",g.passes?"":"disabled");
+  :btn("buzz","BUZZ!","buzz",'aria-label="Buzzer: ferma il tempo"')+btn("pass",`Passo (${g.passes})`,"",g.passes?"":"disabled")+btn("restart","↺ Riparti da capo","quiet early","data-ask");
  else if(mine)h+=`<p class="note">${g.paused?`${esc(who(g,t,1)||"Chi indovina")} sta rispondendo!`:"Una parola a testa, senza dire quella sulla carta."}</p>`;
  if(!mine&&!cmd)h+=tally(g);
  return h;
@@ -408,6 +410,7 @@ function clock(){
  const g=HOST?G:V,el=document.getElementById("tm");if(!g||!el)return;
  const l=HOST?leftNow():g.paused?g.left:Math.max(0,g.left-(Date.now()-leftAt)),s=Math.ceil(l/1000),c=el.parentNode;
  el.textContent=s;c.querySelector(".lv").style.strokeDashoffset=100-100*l/(g.cfg.time*1000);
+ const b=app.querySelector(".early");if(b)b.hidden=!early(g,l);
  c.classList.toggle("low",s<=10&&!g.paused);
  if(s!==lastSec){lastSec=s;if(s<=5&&s>0&&!g.paused&&hears(g))tone(990,0,.06,"square",.15)}
 }
@@ -475,7 +478,7 @@ for(const k of ICONS)if(k.i)new Image().src=`img/${k.i}.webp`;
 render();connect();
 
 // se è uscita una versione nuova, la pagina si aggiorna da sola
-const VER="2334e858";
+const VER="5251450c";
 async function update(){
  try{
   const v=(await(await fetch("version.txt?"+Date.now(),{cache:"no-store"})).text()).trim();
