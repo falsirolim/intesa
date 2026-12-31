@@ -32,6 +32,11 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:2
 .ok{background:var(--ok);font-size:1.8rem;padding:24px}.no{background:var(--no);font-size:1.5rem;padding:18px}
 .quiet{font:500 1rem Fredoka,sans-serif;padding:9px 12px;box-shadow:0 3px 0 var(--ink)}
 .bk{padding:7px 14px;font-weight:600}main>.bk{align-self:flex-start;margin-bottom:-58px;z-index:1}.no2{background:#ffb3c0}[hidden]{display:none}.go2{background:var(--go)}button.sure{background:#d3122f;color:#fff;font-weight:700}
+.help{align-self:center;width:54px;height:54px;padding:0;border-radius:50%;font-size:2rem;color:#000;background:#fff;border-color:#000;box-shadow:0 4px 0 #000;margin-top:-4px}
+dialog{margin:auto;width:min(92vw,460px);max-height:88dvh;overflow:auto;color:#000;background:#fff;border:3px solid #000;border-radius:22px;padding:20px;font-size:1.08rem}
+dialog::backdrop{background:#0009}
+dialog h2{font-size:2rem;margin-bottom:12px}dialog ul{padding-left:22px;margin:8px 0 18px}dialog li{margin:9px 0}
+dialog button{width:100%;color:#000;background:#fff;border-color:#000;box-shadow:0 4px 0 #000}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2}
 .step{display:flex;align-items:center;gap:8px}.step button{width:44px;height:44px;padding:0;background:var(--go);box-shadow:0 3px 0 var(--ink);font-size:1.5rem}
@@ -93,6 +98,22 @@ img{display:block;object-fit:cover}
 <div id="rays"></div>
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
+<dialog id="rules" aria-labelledby="rt">
+<h2 id="rt">Regolamento</h2>
+<p>Chi suggerisce <b>non può</b>:</p>
+<ul>
+<li>dire la parola segreta, nemmeno un pezzetto</li>
+<li>usare parole della stessa famiglia: se la parola è "pesca", niente "pescare" o "pescatore"</li>
+<li>dirla in un'altra lingua</li>
+<li>nominare marche</li>
+<li>dire più di una parola per volta. Contano come una sola quelle con l'apostrofo ("l'acqua") e i nomi composti ("Emilia-Romagna")</li>
+<li>buttare lì parole a caso: insieme dovete costruire una frase che fili</li>
+<li>restare in silenzio per più di 5 secondi</li>
+<li>parlare dopo il buzzer</li>
+<li>aiutarsi con i gesti</li>
+</ul>
+<button id="rulesOk">Ho capito</button>
+</dialog>
 <script>
 // colore di ogni squadra e icone tra cui scegliere (foto nella cartella img)
 const COLORS=["#ff8566","#ffb52e","#3fd696","#ff9ccb","#66bdff","#ffe35c","#c2aaff"];
@@ -227,7 +248,7 @@ function connect(){
 
 const btn=(a,t,c="",x="")=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
 const step=(k,label,min,max,by,unit="")=>{const b=(d,s,w)=>btn("cfg",s,"",`data-k="${k}" data-d="${d}" data-min="${min}" data-max="${max}" aria-label="${w} ${label}"`);return `<div class="row"><span>${label}</span><span class="step">${b(-by,"−","Meno")}<b>${G.cfg[k]}${unit}</b>${b(by,"+","Più")}</span></div>`};
-const LOGO=`<h1 class="logo" aria-label="Che Intesa!">${[..."CHE INTESA!"].map((c,i)=>`<i aria-hidden="true" style="--i:${i}">${c===" "?"&nbsp;":c}</i>`).join("")}</h1>`;
+const LOGO=`<h1 class="logo" aria-label="Che Intesa!">${[..."CHE INTESA!"].map((c,i)=>`<i aria-hidden="true" style="--i:${i}">${c===" "?"&nbsp;":c}</i>`).join("")}</h1>${btn("rules","<span aria-hidden=\"true\">?</span>","help",'aria-label="Regolamento"')}`;
 const color=t=>`--c:${COLORS[(t)%7]}`;
 
 // ---------- buzzer registrato dalle squadre ----------
@@ -458,9 +479,12 @@ function clock(){
  if(s!==lastSec){lastSec=s;if(s<=3&&s>0&&!g.paused&&hears(g))tone(880,0,.07,"sine",.06)}
 }
 
+const rules=document.getElementById("rules");
+rules.addEventListener("click",e=>{if(e.target===rules||e.target.id==="rulesOk")rules.close()}); // anche toccando fuori
 app.addEventListener("click",e=>{
  const el=e.target.closest("button[data-a]");if(!el)return;
  const a=el.dataset.a,d=el.dataset,ready=unlock();if(a==="sound")return;
+ if(a==="rules"){rules.showModal();rules.scrollTop=0;return}
  if("ask"in d){
   const calm=()=>{clearTimeout(el.back);delete d.sure;el.classList.remove("sure");el.textContent=el.was};
   if(d.sure)calm();
@@ -536,7 +560,7 @@ for(const k of ICONS)if(k.i)new Image().src=`img/${k.i}.webp`;
 render();connect();if(HOST)loadWords();
 
 // se è uscita una versione nuova, la pagina si aggiorna da sola
-const VER="21b9ae15";
+const VER="8f0e590b";
 async function update(){
  try{
   const v=(await(await fetch("version.txt?"+Date.now(),{cache:"no-store"})).text()).trim();
