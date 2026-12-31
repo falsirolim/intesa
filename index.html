@@ -152,7 +152,7 @@ function nextWord(){
   G.deck=shuffle([...shuffle([...SIMPLE]).slice(0,2*n),...shuffle([...BASE]).slice(0,2*n),...h]);
  }
  const mine=CW.on?customWords().filter(w=>!(G.usedC||[]).includes(w)):[];
- if(!G.log.length){ // inizio turno: decide se e quando far uscire parole della compagnia
+ if(!G.log.length){ // inizio turno: decide se e quando far uscire parole custom
   const k=Math.random()<(G.cHad===false?.9:.55)?(Math.random()<.25?2:1):0;
   G.cHad=k>0;G.cAt=shuffle([0,1,2,3,4,5]).slice(0,k);
  }
@@ -326,16 +326,23 @@ function chooser(g,t){
  const used=Object.entries(g.icons||{}).filter(([k])=>+k!==t&&+k<g.cfg.n).map(([,v])=>v);
  return `<p>Scegliete l'icona:</p><div class="icons">${ICONS.map((k,i)=>used.includes(i)?"":btn("icon",iconHtml(k),g.icons?.[t]===i?"sel":"",`data-t="${t}" data-i="${i}" aria-label="${k.n}"`)).join("")}</div>`;
 }
-// ---------- parole della compagnia: file parole-custom/parole.txt + quelle aggiunte a mano dal moderatore ----------
+// ---------- parole custom: file parole-custom/parole.enc + quelle aggiunte a mano dal moderatore ----------
 const CW={on:true,mine:[],file:[],...load("iv3-words")};
 let wordsOpen=false,draft="";
 const saveWords=()=>keep("iv3-words",CW);
 const uniq=l=>{const seen=new Set();return l.filter(w=>{const k=w.toLowerCase();return !seen.has(k)&&seen.add(k)})};
 const customWords=()=>uniq([...CW.file,...CW.mine]);
+// l'elenco nel sito è cifrato: lo apre solo il telefono che ha ricevuto la chiave dal link #k-…
+const newKey=(location.hash.match(/^#k-([0-9a-f]{32})$/)||[])[1];
+if(newKey){keep("iv3-key",newKey);history.replaceState(null,"",location.pathname+location.search)}
 async function loadWords(){
+ const key=load("iv3-key");if(!key)return;
  try{
-  const q=await fetch("parole-custom/parole.txt?"+Date.now(),{cache:"no-store"});if(!q.ok)return;
-  CW.file=(await q.text()).split(/\r?\n/).map(w=>w.trim()).filter(w=>w&&w[0]!=="#");saveWords();render();
+  const q=await fetch("parole-custom/parole.enc?"+Date.now(),{cache:"no-store"});if(!q.ok)return;
+  const b=Uint8Array.from(atob((await q.text()).trim()),c=>c.charCodeAt(0));
+  const k=await crypto.subtle.importKey("raw",Uint8Array.from(key.match(/../g),h=>parseInt(h,16)),"AES-GCM",false,["decrypt"]);
+  CW.file=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},k,b.slice(12))));
+  saveWords();render();
  }catch(e){}
 }
 function addWords(){
@@ -345,7 +352,7 @@ function addWords(){
 }
 function wordsPanel(){
  const all=customWords(),inFile=new Set(CW.file.map(w=>w.toLowerCase()));
- return `<div class="card"><h2>Parole della compagnia</h2>
+ return `<div class="card"><h2>Parole custom</h2><p class="note">Le vedi solo tu.</p>
  <label class="row"><span>${CW.on?"Incluse nel gioco":"Escluse dal gioco"}</span><input type="checkbox" data-cw ${CW.on?"checked":""}></label>
  ${btn("words",wordsOpen?"Chiudi elenco":`Vedi e aggiungi parole (${all.length})`,"quiet")}
  ${wordsOpen?`<div class="row"><input data-word aria-label="Nuova parola" placeholder="Nuova parola" value="${esc(draft)}">${btn("addword","Aggiungi","quiet go2")}</div>
@@ -526,7 +533,7 @@ for(const k of ICONS)if(k.i)new Image().src=`img/${k.i}.webp`;
 render();connect();if(HOST)loadWords();
 
 // se è uscita una versione nuova, la pagina si aggiorna da sola
-const VER="30ede752";
+const VER="caff3a25";
 async function update(){
  try{
   const v=(await(await fetch("version.txt?"+Date.now(),{cache:"no-store"})).text()).trim();
