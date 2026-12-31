@@ -70,7 +70,7 @@ img{display:block;object-fit:cover}
 .hold{touch-action:none;background:#ff8fc4;flex:1}.hold.on{background:var(--no);animation:beat .5s infinite}
 .pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-top:8px}
 .pod div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;font:400 1.1rem Lilita,sans-serif;overflow-wrap:anywhere;text-align:center}
-.pod p{width:100%;background:var(--c);border:3px solid var(--ink);border-radius:14px 14px 0 0;padding-top:10px;font-size:1.9rem}
+.pod small{display:block;font:500 .9rem Fredoka,sans-serif}.pod p{width:100%;background:var(--c);border:3px solid var(--ink);border-radius:14px 14px 0 0;padding-top:10px;font-size:1.9rem}
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 #fx b{position:absolute;left:50%;top:42%;font:400 6.5rem/1 Lilita,sans-serif;white-space:nowrap;color:var(--k);-webkit-text-stroke:16px var(--ink);paint-order:stroke fill;animation:boom .95s ease-out both}
 #fx i{position:absolute;top:-24px;width:12px;height:18px;border:2px solid var(--ink);border-radius:3px;animation:fall 2.4s ease-in both}
@@ -322,11 +322,12 @@ function picker(g){
   return btn(o&&HOST?"free":"pick",`<span>${label||"Giocatore "+s}: ${ROLES[s]}<small>${DESC[s]}</small></span><span>${o?HOST?"✕":"🔒":mine?"✔":"+"}</span>`,"seat"+(mine&&!o?" me":""),`data-t="${t}" data-s="${s}" ${o?`data-p="${esc(o[0])}"`:""} ${o&&!HOST?"disabled":""}`)}).join("")}${g.players[pid]?.seats[t]?chooser(g,t):""}</div>`).join("")}`;
 }
 const rank=g=>Array.from({length:g.cfg.n},(_,t)=>({t,s:g.scores[t]||0})).sort((a,b)=>b.s-a.s);
-const table=(g,rows=rank(g))=>rows.length?`<div class="card">${rows.map(x=>`<div class="row"><span class="pill">${tag(g,x.t)}</span><span class="pts">${x.s}</span></div>`).join("")}</div>`:"";
+const table=(g,rows=rank(g),pos)=>rows.length?`<div class="card">${rows.map(x=>`<div class="row"><span class="pill">${pos?`<b>${pos(x)}°</b> `:""}${tag(g,x.t)}</span><span class="pts">${x.s}</span></div>`).join("")}</div>`:"";
+// primi tre sul podio, gli altri sotto; a pari punti stesso posto e stesso gradino
 function podium(g){
- const r=rank(g),p=[r[1],r[0],r[2]].filter(Boolean),h=new Map([[r[0],130],[r[1],90],[r[2],64]]);
- const top=r.filter(x=>x.s===r[0].s);
- return `<h1>${top.length>1?"Pareggio in testa!":"Vincono: "+esc(teamName(g,r[0].t))+"!"}</h1><div class="pod">${p.map(x=>`<div style="${color(x.t)}"><span class="ic">${mascot(g,x.t)}</span>${esc(teamName(g,x.t))}<p style="height:${h.get(x)}px">${x.s}</p></div>`).join("")}</div>${table(g,r.slice(3))}`;
+ const r=rank(g),pos=x=>1+r.filter(y=>y.s>x.s).length,p=[r[1],r[0],r[2]].filter(Boolean),top=r.filter(x=>x.s===r[0].s);
+ const title=r.length<2?"Partita finita!":top.length>1?"Pareggio in testa!":"Vincono: "+esc(teamName(g,r[0].t))+"!";
+ return `<h1>${title}</h1><div class="pod">${p.map(x=>`<div style="${color(x.t)}"><span class="ic">${mascot(g,x.t)}</span>${esc(teamName(g,x.t))}<p style="height:${[0,140,100,72][pos(x)]}px">${x.s}<small>${pos(x)}° posto</small></p></div>`).join("")}</div>${table(g,r.slice(3),pos)}`;
 }
 const tally=g=>`<div class="card tally">${Array.from({length:g.cfg.n},(_,t)=>{const c=counts(g,t);return `<span class="pill">${tag(g,t)}</span><b aria-label="Esatte ${c.ok}">✔ ${c.ok}</b><b class="x" aria-label="Sbagliate ${c.no}">✘ ${c.no}</b>`}).join("")}</div>`;
 const wordCard=(w,c="")=>`<div class="word ${c}" style="--n:${Math.max(5,w.length)}">${esc(w)}</div>`;
