@@ -352,7 +352,7 @@ function addWords(){
 }
 function wordsPanel(){
  const all=customWords(),inFile=new Set(CW.file.map(w=>w.toLowerCase()));
- return `<div class="card"><h2>Parole custom</h2><p class="note">Le vedi solo tu.</p>
+ return `<div class="card"><h2>Parole custom</h2>
  <label class="row"><span>${CW.on?"Incluse nel gioco":"Escluse dal gioco"}</span><input type="checkbox" data-cw ${CW.on?"checked":""}></label>
  ${btn("words",wordsOpen?"Chiudi elenco":`Vedi e aggiungi parole (${all.length})`,"quiet")}
  ${wordsOpen?`<div class="row"><input data-word aria-label="Nuova parola" placeholder="Nuova parola" value="${esc(draft)}">${btn("addword","Aggiungi","quiet go2")}</div>
@@ -533,7 +533,7 @@ for(const k of ICONS)if(k.i)new Image().src=`img/${k.i}.webp`;
 render();connect();if(HOST)loadWords();
 
 // se è uscita una versione nuova, la pagina si aggiorna da sola
-const VER="caff3a25";
+const VER="1dc53dcc";
 async function update(){
  try{
   const v=(await(await fetch("version.txt?"+Date.now(),{cache:"no-store"})).text()).trim();
