@@ -38,9 +38,10 @@ li{list-style:none}
 <body>
 <main id="app"></main>
 <script>
-const BASE=`albero,ombrello,chitarra,vulcano,biblioteca,semaforo,farfalla,dentista,castello,frigorifero,aquilone,pinguino,valigia,cuscino,candela,martello,specchio,orologio,bicicletta,cappello,gelato,pizza,montagna,spiaggia,faro,ponte,treno,aereo,sottomarino,astronauta,pirata,mago,fantasma,vampiro,sirena,drago,unicorno,dinosauro,elefante,giraffa,canguro,delfino,squalo,polpo,tartaruga,lumaca,ape,formica,ragno,pipistrello,gufo,pappagallo,pavone,riccio,scoiattolo,volpe,lupo,orso,cammello,zebra,coccodrillo,serpente,rana,gabbiano,cigno,fragola,anguria,banana,ananas,limone,carciofo,peperone,zucca,fungo,carota,cipolla,aglio,basilico,formaggio,mozzarella,lasagna,risotto,tiramisù,panettone,pandoro,torrone,cioccolato,biscotto,miele,marmellata,caffè,spumante,forchetta,cucchiaio,pentola,padella,grattugia,cavatappi,tovaglia,divano,armadio,lampada,tappeto,tenda,camino,scala,ascensore,balcone,cantina,soffitta,doccia,lavatrice,aspirapolvere,televisore,telecomando,telefono,tastiera,stampante,fotocamera,microfono,cuffie,zaino,portafoglio,chiave,lucchetto,forbici,colla,matita,gomma,righello,quaderno,lavagna,mappamondo,bussola,calamita,lente,binocolo,termometro,siringa,cerotto,stampella,occhiali,guanto,sciarpa,cravatta,stivale,ciabatta,pigiama,costume,anello,collana,corona,spada,scudo,freccia,paracadute,mongolfiera,elicottero,razzo,satellite,cometa,eclissi,arcobaleno,fulmine,neve,nebbia,valanga,terremoto,deserto,oasi,isola,cascata,grotta,ghiacciaio,foresta,lago,fiume,oceano,luna,stella,pianeta,ospedale,farmacia,scuola,museo,teatro,cinema,circo,stadio,piscina,palestra,mercato,panetteria,edicola,aeroporto,stazione,porto,prigione,banca,chiesa,campanile,piramide,colosseo,fontana,statua,labirinto,giostra,altalena,scivolo,aquario,cuoco,pompiere,poliziotto,postino,idraulico,elettricista,falegname,contadino,pescatore,fornaio,barbiere,sarto,giudice,avvocato,maestro,pilota,marinaio,fotografo,pittore,scultore,giornalista,veterinario,bagnino,arbitro,portiere,calcio,tennis,sci,pattinaggio,scherma,pugilato,maratona,scacchi,domino,puzzle,tombola,carnevale,Natale,Pasqua,Ferragosto,matrimonio,compleanno,vacanza,trasloco,sciopero,esame,pagella,compito,intervallo,regalo,sorpresa,segreto,bugia,sogno,incubo,paura,coraggio,gelosia,nostalgia,amicizia,fortuna,silenzio,eco,ombra,risata,bacio,abbraccio,starnuto,singhiozzo,sbadiglio,solletico,lentiggine,baffi,barba,ombelico,ginocchio,gomito,tatuaggio,parrucca,maschera,burattino,aquila,tesoro,mappa,naufrago,robot,alieno,cavaliere,principessa,strega,gigante,nano,folletto,presepe,befana,calza,carbone,brindisi,fuochi d'artificio,coriandoli,palloncino,clacson,parcheggio,autostrada,casello,benzina,ruota,volante,casco,monopattino,tandem,funivia,gondola,zattera,ancora,vela,remo,amo,rete,canna da pesca,tenda da campeggio,sacco a pelo,torcia,fiammifero,estintore,sveglia,clessidra,calendario,francobollo,cartolina,busta,giornale,romanzo,poesia,fumetto,dizionario,enciclopedia,spartito,violino,tamburo,flauto,pianoforte,fisarmonica,arpa,tromba`.split(",");
+const SIMPLE=`cane,gatto,caldo,freddo,alto,basso,giorno,notte,bianco,nero,grande,piccolo,aperto,chiuso,dentro,fuori,sopra,sotto,destra,sinistra,vecchio,giovane,nuovo,usato,ricco,povero,bello,brutto,buono,cattivo,veloce,lento,forte,debole,dolce,amaro,salato,pieno,vuoto,lungo,corto,largo,stretto,duro,morbido,bagnato,asciutto,pulito,sporco,leggero,pesante,magro,grasso,vero,falso,vicino,lontano,primo,ultimo,inizio,fine,vita,morte,amore,odio,pace,guerra,amico,nemico,vittoria,sconfitta,domanda,risposta,entrata,uscita,salita,discesa,partenza,arrivo,andata,ritorno,estate,inverno,primavera,autunno,sole,pioggia,mare,terra,cielo,inferno,paradiso,angelo,diavolo,re,regina,principe,marito,moglie,padre,madre,fratello,sorella,nonno,nonna,zio,cugino,figlio,suocera,uomo,donna,bambino,neonato,gemello,sposo,vedovo,maschio,femmina,ieri,oggi,domani,sempre,mai,prima,dopo,presto,tardi,tutto,niente,molto,poco,acceso,spento,rumore,luce,buio,fuoco,acqua,ghiaccio,fumo,vento,nord,sud,est,ovest,città,campagna,pianura,collina,strada,marciapiede,macchina,moto,camion,autobus,nave,barca,porta,finestra,tetto,pavimento,muro,cucina,bagno,salotto,letto,sedia,tavolo,piatto,bicchiere,bottiglia,coltello,sale,zucchero,pepe,olio,aceto,pane,pasta,riso,carne,pesce,uovo,latte,burro,vino,birra,tè,mela,pera,arancia,pesca,uva,ciliegia,pomodoro,patata,insalata,colazione,pranzo,cena,merenda,dolore,piacere,salute,malattia,medico,infermiere,febbre,tosse,testa,mano,piede,braccio,gamba,naso,bocca,occhio,orecchio,dente,cuore,sangue,capelli,scarpa,calzino,maglione,camicia,pantaloni,gonna,giacca,vestito,cavallo,mucca,maiale,pecora,capra,gallina,gallo,coniglio,topo,leone,tigre,scimmia,balena,mosca,zanzara,fiore,rosa,erba,foglia,libro,penna,carta,foto,musica,canzone,ballo,festa,lavoro,riposo,lunedì,domenica,gennaio,agosto,secolo,minuto,soldi,moneta,gratis,caro,ladro,guardia,colpa,innocente,verità,errore,problema,soluzione,sonno,fame,sete,allegria,tristezza,rabbia,calma,destino,passato,futuro,oro,argento,rosso,verde,giallo,azzurro,rotondo,quadrato,pari,dispari,metà,doppio,zero,cento,mille`.split(",");
+const BASE=`albero,ombrello,chitarra,vulcano,biblioteca,semaforo,farfalla,dentista,castello,frigorifero,aquilone,pinguino,valigia,cuscino,candela,martello,specchio,orologio,bicicletta,cappello,gelato,pizza,montagna,spiaggia,faro,ponte,treno,aereo,sottomarino,astronauta,pirata,mago,fantasma,vampiro,sirena,drago,unicorno,dinosauro,elefante,giraffa,canguro,delfino,squalo,polpo,tartaruga,lumaca,ape,formica,ragno,pipistrello,gufo,pappagallo,pavone,riccio,scoiattolo,volpe,lupo,orso,cammello,zebra,coccodrillo,serpente,rana,gabbiano,cigno,fragola,anguria,banana,ananas,limone,carciofo,peperone,zucca,fungo,carota,cipolla,aglio,basilico,formaggio,mozzarella,lasagna,risotto,tiramisù,panettone,pandoro,torrone,cioccolato,biscotto,miele,marmellata,caffè,spumante,forchetta,cucchiaio,pentola,padella,grattugia,cavatappi,tovaglia,divano,armadio,lampada,tappeto,tenda,camino,scala,ascensore,balcone,cantina,soffitta,doccia,lavatrice,aspirapolvere,televisore,telecomando,telefono,tastiera,stampante,fotocamera,microfono,cuffie,zaino,portafoglio,chiave,lucchetto,forbici,colla,matita,gomma,righello,quaderno,lavagna,mappamondo,bussola,calamita,lente,binocolo,termometro,siringa,cerotto,stampella,occhiali,guanto,sciarpa,cravatta,stivale,ciabatta,pigiama,costume,anello,collana,corona,spada,scudo,freccia,paracadute,mongolfiera,elicottero,razzo,satellite,cometa,eclissi,arcobaleno,fulmine,neve,nebbia,valanga,terremoto,deserto,oasi,isola,cascata,grotta,ghiacciaio,foresta,lago,fiume,oceano,luna,stella,pianeta,ospedale,farmacia,scuola,museo,teatro,cinema,circo,stadio,piscina,palestra,mercato,panetteria,edicola,aeroporto,stazione,porto,prigione,banca,chiesa,campanile,piramide,colosseo,fontana,statua,labirinto,giostra,altalena,scivolo,acquario,cuoco,pompiere,poliziotto,postino,idraulico,elettricista,falegname,contadino,pescatore,fornaio,barbiere,sarto,giudice,avvocato,maestro,pilota,marinaio,fotografo,pittore,scultore,giornalista,veterinario,bagnino,arbitro,portiere,calcio,tennis,sci,pattinaggio,scherma,pugilato,maratona,scacchi,domino,puzzle,tombola,carnevale,Natale,Pasqua,Ferragosto,matrimonio,compleanno,vacanza,trasloco,sciopero,esame,pagella,compito,intervallo,regalo,sorpresa,segreto,bugia,sogno,incubo,paura,coraggio,gelosia,nostalgia,amicizia,fortuna,silenzio,eco,ombra,risata,bacio,abbraccio,starnuto,singhiozzo,sbadiglio,solletico,lentiggine,baffi,barba,ombelico,ginocchio,gomito,tatuaggio,parrucca,maschera,burattino,aquila,tesoro,mappa,naufrago,robot,alieno,cavaliere,principessa,strega,gigante,nano,folletto,presepe,befana,calza,carbone,brindisi,coriandoli,palloncino,clacson,parcheggio,autostrada,casello,benzina,ruota,volante,casco,monopattino,tandem,funivia,gondola,zattera,ancora,vela,remo,amo,rete,torcia,fiammifero,estintore,sveglia,clessidra,calendario,francobollo,cartolina,busta,giornale,romanzo,poesia,fumetto,dizionario,enciclopedia,spartito,violino,tamburo,flauto,pianoforte,fisarmonica,arpa,tromba`.split(",");
 
-const HARD=`nostalgia,ipocrisia,metamorfosi,paradosso,miraggio,eredità,dogana,baratto,alibi,indizio,pregiudizio,rimorso,rimpianto,vendetta,perdono,destino,orgoglio,umiltà,pazienza,avarizia,invidia,pigrizia,superstizione,coincidenza,equivoco,pettegolezzo,compromesso,promessa,tradimento,fedeltà,libertà,giustizia,democrazia,censura,propaganda,utopia,carisma,talento,istinto,intuito,memoria,oblio,abitudine,noia,euforia,malinconia,angoscia,sollievo,stupore,imbarazzo,timidezza,sfacciataggine,ironia,sarcasmo,metafora,proverbio,enigma,rebus,anagramma,acronimo,sinonimo,prefisso,apostrofo,parentesi,sillaba,rima,prologo,epilogo,trama,colpo di scena,anteprima,replica,sipario,platea,suggeritore,controfigura,doppiatore,plagio,brevetto,mutuo,ipoteca,caparra,bancarotta,inflazione,dividendo,pensione,liquidazione,tredicesima,straordinario,sindacato,appalto,amnistia,querela,testamento,imputato,movente,latitante,ostaggio,riscatto,contrabbando,borseggio,raggiro,intercettazione,quarantena,anticorpo,vaccino,anestesia,diagnosi,sintomo,allergia,insonnia,sonnambulo,vertigine,miopia,daltonismo,amnesia,placebo,trapianto,fisioterapia,fotosintesi,letargo,migrazione,evoluzione,fossile,stalattite,arcipelago,penisola,delta,savana,tundra,palude,solstizio,equinozio,meridiano,equatore,gravità,attrito,inerzia,ossigeno,mercurio,diamante,ambra,corallo,madreperla,mosaico,affresco,bassorilievo,acquedotto,anfiteatro,obelisco,geroglifico,pergamena,papiro,inchiostro,calamaio,giullare,menestrello,eremita,pellegrino,nomade,mercenario,armistizio,tregua,assedio,imboscata,catapulta,balestra,armatura,stemma,dinastia,abdicazione,esilio,ballottaggio,dimissioni,diplomazia,ambasciatore,embargo,frontiera,anagrafe,burocrazia,timbro,delega,proroga,scadenza,preavviso,parsimonia,sperpero,mancia,elemosina,colletta,asta,saldo,scontrino,garanzia,rodaggio,collaudo,prototipo,ingranaggio,carrucola,manovella,cerniera,guarnizione,grondaia,soppalco,persiana,zerbino,ditale,gomitolo,telaio,orlo,asola,mestolo,colino,mattarello,spremiagrumi,lievito,soffritto,retrogusto,vendemmia,frantoio,alveare,letame,aratro,spaventapasseri,pergolato,innesto,potatura,apnea,bonaccia,zavorra,boa,molo,oblò,pedaggio,rotonda,cavalcavia,capolinea,coincidenza ferroviaria,fuso orario,passaporto,souvenir,itinerario,miccia,petardo,zampogna,carillon,metronomo,ritornello,bis,ovazione,fischio,moviola,fuorigioco,rimonta,spareggio,primato,podio,staffetta,gavetta,raccomandazione,scorciatoia,capriccio,dispetto,broncio,smorfia,occhiolino,pernacchia,ninnananna,filastrocca,scioglilingua,indovinello,scaramanzia,amuleto,oroscopo,profezia,presagio,miracolo,leggenda,mito,parabola,favola`.split(",");
+const HARD=`paradosso,miraggio,eredità,dogana,alibi,indizio,pregiudizio,rimorso,vendetta,perdono,orgoglio,pazienza,invidia,pigrizia,superstizione,coincidenza,equivoco,pettegolezzo,compromesso,promessa,tradimento,fedeltà,libertà,giustizia,democrazia,censura,talento,istinto,intuito,memoria,abitudine,noia,malinconia,sollievo,stupore,imbarazzo,timidezza,ironia,proverbio,enigma,anagramma,sinonimo,parentesi,rima,trama,anteprima,replica,sipario,controfigura,doppiatore,brevetto,mutuo,pensione,tredicesima,straordinario,sindacato,testamento,imputato,ostaggio,riscatto,contrabbando,quarantena,vaccino,anestesia,diagnosi,sintomo,allergia,insonnia,sonnambulo,vertigine,amnesia,trapianto,letargo,migrazione,evoluzione,fossile,penisola,palude,equatore,gravità,ossigeno,diamante,corallo,mosaico,affresco,acquedotto,obelisco,geroglifico,pergamena,inchiostro,giullare,pellegrino,nomade,tregua,assedio,catapulta,armatura,stemma,esilio,dimissioni,ambasciatore,frontiera,burocrazia,timbro,delega,scadenza,mancia,elemosina,asta,scontrino,garanzia,prototipo,ingranaggio,zerbino,gomitolo,mestolo,lievito,soffritto,vendemmia,alveare,spaventapasseri,pedaggio,rotonda,capolinea,passaporto,itinerario,petardo,carillon,ritornello,ovazione,moviola,fuorigioco,rimonta,podio,staffetta,raccomandazione,scorciatoia,capriccio,dispetto,smorfia,occhiolino,pernacchia,filastrocca,scioglilingua,indovinello,amuleto,oroscopo,profezia,miracolo,leggenda,mito,favola`.split(",");
 
 
 
@@ -71,16 +72,20 @@ const teamName=(g,i)=>g.cfg.names[i]?.trim()||"Squadra "+(i+1);
 const active=g=>g.turn%g.cfg.n;
 const who=(g,t,s)=>Object.values(g.players).find(p=>p.seats[t]===s)?.name;
 const takenBy=(g,t,s)=>Object.entries(g.players).find(([k,p])=>k!==pid&&p.seats[t]===s);
-const mySeats=g=>Object.entries(g.players[pid]?.seats||{}).map(([t,s])=>`${esc(teamName(g,+t))}, giocatore ${s} (${ROLES[s]})`);
+const mySeats=g=>Object.entries(g.players[pid]?.seats||{}).map(([t,s])=>`${esc(teamName(g,+t))}: ${ROLES[s]}`);
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function nextWord(){
- if(!G.deck.length){const e=shuffle([...new Set(BASE)]),h=shuffle(HARD.filter(w=>!BASE.includes(w))),n=Math.min(e.length,h.length);G.deck=shuffle([...e.slice(0,n),...h.slice(0,n)])}
+ // 40% semplici, 40% medie, 20% più difficili, in ordine casuale; non si ripetono finché non finiscono
+ if(!G.deck.length||G.deckV!==2){
+  G.deckV=2;const h=shuffle([...HARD]),n=h.length;
+  G.deck=shuffle([...shuffle([...SIMPLE]).slice(0,2*n),...shuffle([...BASE]).slice(0,2*n),...h]);
+ }
  G.word=G.deck.pop();G.seq++;
 }
 const leftNow=()=>G.paused?G.left:Math.max(0,G.end-Date.now());
 
-function snapshot(){const {deck,end,...s}=G;s.left=G.phase==="play"?leftNow():0;return s}
+function snapshot(){const {deck,deckV,end,...s}=G;s.left=G.phase==="play"?leftNow():0;return s}
 function publish(){if(!HOST)return;keep("iv3-game",G);if(db?.connected)db.publish(T+"/state",JSON.stringify(snapshot()),{retain:true})}
 function finish(){G.scores[active(G)]=(G.scores[active(G)]||0)+G.pts;G.phase="turnend";G.paused=false;G.log.push([G.word,"⏱"])}
 
@@ -140,7 +145,7 @@ const step=(k,label,min,max,by,unit="")=>`<div class="row"><span>${label}</span>
 function picker(g){
  return `<div class="card"><input data-name aria-label="Il tuo nome" placeholder="Il tuo nome" maxlength="20" value="${esc(me.name)}"><p class="mut">Se giochi due volte, scegli un posto anche in un'altra squadra.</p>${Array.from({length:g.cfg.n},(_,t)=>`<b>${esc(teamName(g,t))}</b>${[1,2,3].map(s=>{
   const o=takenBy(g,t,s),mine=me.seats[t]===s,label=o?esc(o[1].name):mine?"✔ "+esc(me.name):"";
-  return btn(o&&HOST?"free":"pick",`Giocatore ${s}: ${ROLES[s]}${label?" — "+label:""}${o&&HOST?" ✕":""}<small>${DESC[s]}</small>`,"seat"+(mine&&!o?" main":""),`data-t="${t}" data-s="${s}" ${o?`data-p="${esc(o[0])}"`:""} ${o&&!HOST?"disabled":""}`)}).join("")}`).join("")}</div>`;
+  return btn(o&&HOST?"free":"pick",`${label||"Giocatore "+s}: ${ROLES[s]}${o&&HOST?" ✕":""}<small>${DESC[s]}</small>`,"seat"+(mine&&!o?" main":""),`data-t="${t}" data-s="${s}" ${o?`data-p="${esc(o[0])}"`:""} ${o&&!HOST?"disabled":""}`)}).join("")}`).join("")}</div>`;
 }
 const table=g=>`<div class="card">${Array.from({length:g.cfg.n},(_,t)=>({t,s:g.scores[t]||0})).sort((a,b)=>b.s-a.s).map(x=>`<div class="row"><span>${esc(teamName(g,x.t))}</span><b>${x.s}</b></div>`).join("")}</div>`;
 
@@ -149,8 +154,8 @@ function game(g){
  const t=active(g),mine=g.players[pid]?.seats[t]||0;
  const sees=mine===2||mine===3||(HOST&&!mine),cmd=mine===1||(HOST&&!who(g,t,1));
  let h=`<div class="row"><b>${esc(teamName(g,t))}</b><b>Punti: ${g.phase==="play"?g.pts:g.scores[t]||0}</b></div>
- <p class="mut">${mySeats(g).join("<br>")||(HOST?"Tu: moderatore":"")}</p>`;
- if(g.phase==="ready")h+=`<div class="card"><h2>Tocca a ${esc(teamName(g,t))}</h2>${[1,2,3].map(s=>`<div class="row"><span>Giocatore ${s}: ${ROLES[s]}</span><b>${esc(who(g,t,s)||"—")}</b></div>`).join("")}</div>${cmd||HOST?btn("go","▶ Parti","main"):`<p class="mut">Aspettate il via.</p>`}`;
+ <p class="mut">${mine?`${esc(me.name)}: ${ROLES[mine]}`:HOST?"Moderatore":`${esc(me.name)}: aspetta il tuo turno`}</p>`;
+ if(g.phase==="ready")h+=`<div class="card"><h2>Tocca a ${esc(teamName(g,t))}</h2>${[1,2,3].map(s=>`<div class="row"><b>${esc(who(g,t,s)||"Posto libero")}</b><span>${ROLES[s]}</span></div>`).join("")}</div>${cmd||HOST?btn("go","▶ Parti","main"):`<p class="mut">Aspettate il via.</p>`}`;
  else if(g.phase==="play"){
   h+=`<div class="timer" id="tm">${Math.ceil(g.left/1000)}</div>`;
   if(g.paused)h+=`<h2>🔔 Buzzer!</h2>`;
@@ -179,9 +184,36 @@ function view(){
  if(mine.length&&!editing)return (V.phase==="lobby"?`<h1>Ci sei, ${esc(me.name)}!</h1><div class="card">${mine.map(x=>`<h2>${x}</h2>`).join("")}</div><p class="mut">Aspetta che il moderatore inizi.</p>`:game(V))+(V.phase==="play"?"":btn("edit","Cambia o aggiungi posto"));
  return `<h1>Scegli il tuo posto</h1>${picker(V)}${mine.length?btn("done","Fatto","main"):""}`;
 }
+// suoni generati dal telefono; il browser li permette solo dopo un tocco
+let ac=null,old=null,buzzedAt=0;
+function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume().then(()=>render())}catch(e){}}
+function tone(f,at,d,type="square",v=.25){
+ if(ac?.state!=="running")return;
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
+ o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+d*.8);g.gain.linearRampToValueAtTime(0,t+d);
+ o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
+}
+const SFX={
+ buzz(){if(Date.now()-buzzedAt<1500)return;buzzedAt=Date.now();tone(311,0,.6);tone(466,0,.6,"sawtooth",.2);navigator.vibrate?.(300)},
+ ok(){tone(784,0,.12,"triangle",.4);tone(1175,.12,.25,"triangle",.4)},
+ err(){tone(160,0,.45,"sawtooth",.3)},
+ end(){for(const k of[0,.3,.6])tone(220,k,.22,"square",.3)}
+};
+// suonano i telefoni della squadra in gioco e quello del moderatore
+function sounds(){
+ const g=HOST?G:V;if(!g)return;
+ const p=old;old={phase:g.phase,paused:g.paused,pts:g.pts,n:g.log.length};
+ if(!p||p.phase!=="play"||!(HOST||g.players[pid]?.seats[active(g)]))return;
+ if(g.phase==="turnend")SFX.end();
+ else if(g.phase==="play"){
+  if(g.paused&&!p.paused)SFX.buzz();
+  else if(p.paused&&g.log.length>p.n)SFX[g.log.at(-1)[1]==="✔"?"ok":"err"]();
+ }
+}
 let shown="";
 function render(){
- const h=view()+(online?"":`<p class="mut">Connessione in corso… controlla internet.</p>`);
+ sounds();
+ const h=(ac?.state==="running"?"":btn("sound","🔊 Tocca per attivare i suoni"))+view()+(online?"":`<p class="mut">Connessione in corso… controlla internet.</p>`);
  if(h===shown)return;
  const f=document.activeElement;
  if(f&&f.matches("input[type=text],input:not([type])")&&shown)return; // non disturbare chi scrive
@@ -190,7 +222,7 @@ function render(){
 
 app.addEventListener("click",e=>{
  const el=e.target.closest("button[data-a]");if(!el)return;
- const a=el.dataset.a,d=el.dataset;document.activeElement?.blur?.();
+ const a=el.dataset.a,d=el.dataset;unlock();if(a==="sound")return;document.activeElement?.blur?.();
  if(a==="cfg"){G.cfg[d.k]=Math.min(+d.max,Math.max(+d.min,G.cfg[d.k]+ +d.d));
   for(const[k,p]of Object.entries(G.players))addPlayer(k,p);publish()}
  else if(a==="pick"){if(!me.name.trim()){el.textContent="Scrivi prima il tuo nome ☝️";return}
@@ -207,11 +239,11 @@ app.addEventListener("click",e=>{
   publish()}
  else if(a==="edit")editing=true;
  else if(a==="done")editing=false;
- else if(a==="start"){Object.assign(G,{phase:"ready",turn:0,scores:[],deck:[]});publish()}
+ else if(a==="start"){Object.assign(G,{phase:"ready",turn:0,scores:[]});publish()}
  else if(a==="redo"){G.phase="ready";G.paused=false;publish()}
  else if(a==="new"){G.phase="lobby";publish()}
  else if(a==="share"){const u=link();if(navigator.share)navigator.share({title:"Intesa Vincente",url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>el.textContent="Link copiato ✔").catch(()=>el.textContent=u);return}
- else{if(Date.now()-lastTap<500)return;lastTap=Date.now();send(a)} // evita il doppio tocco
+ else{if(Date.now()-lastTap<500)return;lastTap=Date.now();if(a==="buzz")SFX.buzz();send(a)} // evita il doppio tocco
  render();
 });
 app.addEventListener("input",e=>{const d=e.target.dataset,v=e.target.value;
