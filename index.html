@@ -31,6 +31,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:2
 .go{background:var(--go);font-size:1.6rem;padding:17px}
 .ok{background:var(--ok);font-size:1.8rem;padding:24px}.no{background:var(--no);font-size:1.5rem;padding:18px}
 .quiet{font:500 1rem Fredoka,sans-serif;padding:9px 12px;box-shadow:0 3px 0 var(--ink)}
+.bk{padding:7px 14px;font-weight:600}main>.bk{align-self:flex-start;margin-bottom:-58px;z-index:1}.no2{background:#ffb3c0}.go2{background:var(--go)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2}
 .step{display:flex;align-items:center;gap:8px}.step button{width:44px;height:44px;padding:0;background:var(--go);box-shadow:0 3px 0 var(--ink);font-size:1.5rem}
@@ -95,7 +96,7 @@ img{display:block;object-fit:cover}
 <script>
 // colore di ogni squadra e icone tra cui scegliere (foto nella cartella img)
 const COLORS=["#ff8566","#ffb52e","#3fd696","#ff9ccb","#66bdff","#ffe35c","#c2aaff"];
-const ICONS=[{i:"juve",n:"Juve"},{i:"ferrari",n:"Ferrari"},{i:"pilota",n:"46"},{i:"muro",n:"Il Muro"},{i:"delpiero",n:"Del Piero"},{i:"bar",n:"Il Bar"},{i:"throwstone",n:"Throw Stone"}];
+const ICONS=[{i:"juve",n:"Juve"},{i:"ferrari",n:"Ferrari"},{i:"pilota",n:"VR46"},{i:"muro",n:"I Butei del Muro"},{i:"delpiero",n:"Del Piero"},{i:"bar",n:"BLK"},{i:"throwstone",n:"Throw Stone"}];
 const SIMPLE=`cane,gatto,caldo,freddo,alto,basso,giorno,notte,bianco,nero,grande,piccolo,aperto,chiuso,dentro,fuori,sopra,sotto,destra,sinistra,vecchio,giovane,nuovo,usato,ricco,povero,bello,brutto,buono,cattivo,veloce,lento,forte,debole,dolce,amaro,salato,pieno,vuoto,lungo,corto,largo,stretto,duro,morbido,bagnato,asciutto,pulito,sporco,leggero,pesante,magro,grasso,vero,falso,vicino,lontano,primo,ultimo,inizio,fine,vita,morte,amore,odio,pace,guerra,amico,nemico,vittoria,sconfitta,domanda,risposta,entrata,uscita,salita,discesa,partenza,arrivo,andata,ritorno,estate,inverno,primavera,autunno,sole,pioggia,mare,terra,cielo,inferno,paradiso,angelo,diavolo,re,regina,principe,marito,moglie,padre,madre,fratello,sorella,nonno,nonna,zio,cugino,figlio,suocera,uomo,donna,bambino,neonato,gemello,sposo,vedovo,maschio,femmina,ieri,oggi,domani,sempre,mai,prima,dopo,presto,tardi,tutto,niente,molto,poco,acceso,spento,rumore,luce,buio,fuoco,acqua,ghiaccio,fumo,vento,nord,sud,est,ovest,città,campagna,pianura,collina,strada,marciapiede,macchina,moto,camion,autobus,nave,barca,porta,finestra,tetto,pavimento,muro,cucina,bagno,salotto,letto,sedia,tavolo,piatto,bicchiere,bottiglia,coltello,sale,zucchero,pepe,olio,aceto,pane,pasta,riso,carne,pesce,uovo,latte,burro,vino,birra,tè,mela,pera,arancia,pesca,uva,ciliegia,pomodoro,patata,insalata,colazione,pranzo,cena,merenda,dolore,piacere,salute,malattia,medico,infermiere,febbre,tosse,testa,mano,piede,braccio,gamba,naso,bocca,occhio,orecchio,dente,cuore,sangue,capelli,scarpa,calzino,maglione,camicia,pantaloni,gonna,giacca,vestito,cavallo,mucca,maiale,pecora,capra,gallina,gallo,coniglio,topo,leone,tigre,scimmia,balena,mosca,zanzara,fiore,rosa,erba,foglia,libro,penna,carta,foto,musica,canzone,ballo,festa,lavoro,riposo,lunedì,domenica,gennaio,agosto,secolo,minuto,soldi,moneta,gratis,caro,ladro,guardia,colpa,innocente,verità,errore,problema,soluzione,sonno,fame,sete,allegria,tristezza,rabbia,calma,destino,passato,futuro,oro,argento,rosso,verde,giallo,azzurro,rotondo,quadrato,pari,dispari,metà,doppio,zero,cento,mille`.split(",");
 const BASE=`albero,ombrello,chitarra,vulcano,biblioteca,semaforo,farfalla,dentista,castello,frigorifero,aquilone,pinguino,valigia,cuscino,candela,martello,specchio,orologio,bicicletta,cappello,gelato,pizza,montagna,spiaggia,faro,ponte,treno,aereo,sottomarino,astronauta,pirata,mago,fantasma,vampiro,sirena,drago,unicorno,dinosauro,elefante,giraffa,canguro,delfino,squalo,polpo,tartaruga,lumaca,ape,formica,ragno,pipistrello,gufo,pappagallo,pavone,riccio,scoiattolo,volpe,lupo,orso,cammello,zebra,coccodrillo,serpente,rana,gabbiano,cigno,fragola,anguria,banana,ananas,limone,carciofo,peperone,zucca,fungo,carota,cipolla,aglio,basilico,formaggio,mozzarella,lasagna,risotto,tiramisù,panettone,pandoro,torrone,cioccolato,biscotto,miele,marmellata,caffè,spumante,forchetta,cucchiaio,pentola,padella,grattugia,cavatappi,tovaglia,divano,armadio,lampada,tappeto,tenda,camino,scala,ascensore,balcone,cantina,soffitta,doccia,lavatrice,aspirapolvere,televisore,telecomando,telefono,tastiera,stampante,fotocamera,microfono,cuffie,zaino,portafoglio,chiave,lucchetto,forbici,colla,matita,gomma,righello,quaderno,lavagna,mappamondo,bussola,calamita,lente,binocolo,termometro,siringa,cerotto,stampella,occhiali,guanto,sciarpa,cravatta,stivale,ciabatta,pigiama,costume,anello,collana,corona,spada,scudo,freccia,paracadute,mongolfiera,elicottero,razzo,satellite,cometa,eclissi,arcobaleno,fulmine,neve,nebbia,valanga,terremoto,deserto,oasi,isola,cascata,grotta,ghiacciaio,foresta,lago,fiume,oceano,luna,stella,pianeta,ospedale,farmacia,scuola,museo,teatro,cinema,circo,stadio,piscina,palestra,mercato,panetteria,edicola,aeroporto,stazione,porto,prigione,banca,chiesa,campanile,piramide,colosseo,fontana,statua,labirinto,giostra,altalena,scivolo,acquario,cuoco,pompiere,poliziotto,postino,idraulico,elettricista,falegname,contadino,pescatore,fornaio,barbiere,sarto,giudice,avvocato,maestro,pilota,marinaio,fotografo,pittore,scultore,giornalista,veterinario,bagnino,arbitro,portiere,calcio,tennis,sci,pattinaggio,scherma,pugilato,maratona,scacchi,domino,puzzle,tombola,carnevale,Natale,Pasqua,Ferragosto,matrimonio,compleanno,vacanza,trasloco,sciopero,esame,pagella,compito,intervallo,regalo,sorpresa,segreto,bugia,sogno,incubo,paura,coraggio,gelosia,nostalgia,amicizia,fortuna,silenzio,eco,ombra,risata,bacio,abbraccio,starnuto,singhiozzo,sbadiglio,solletico,lentiggine,baffi,barba,ombelico,ginocchio,gomito,tatuaggio,parrucca,maschera,burattino,aquila,tesoro,mappa,naufrago,robot,alieno,cavaliere,principessa,strega,gigante,nano,folletto,presepe,befana,calza,carbone,brindisi,coriandoli,palloncino,clacson,parcheggio,autostrada,casello,benzina,ruota,volante,casco,monopattino,tandem,funivia,gondola,zattera,ancora,vela,remo,amo,rete,torcia,fiammifero,estintore,sveglia,clessidra,calendario,francobollo,cartolina,busta,giornale,romanzo,poesia,fumetto,dizionario,enciclopedia,spartito,violino,tamburo,flauto,pianoforte,fisarmonica,arpa,tromba`.split(",");
 
@@ -115,7 +116,7 @@ const room=guestRoom||load("iv-room")||rid();
 if(HOST)keep("iv-room",room);
 const T="intesavincente3/"+room;
 const pid=load("iv-pid")||rid();keep("iv-pid",pid);
-const link=()=>location.href.split("#")[0]+"#g-"+room;
+const link=()=>location.href.split(/[?#]/)[0]+"#g-"+room;
 
 const ROLES={1:"indovina",2:"suggerisce",3:"suggerisce"};
 const DESC={1:"Buzzer, +1, −1 e passo. Non vede la parola",2:"Vede solo la parola da far indovinare",3:"Vede solo la parola da far indovinare"};
@@ -153,9 +154,10 @@ function nextWord(){
 }
 const leftNow=()=>G.paused?G.left:Math.max(0,G.end-Date.now());
 
-function snapshot(){const {deck,deckV,end,...s}=G;s.left=G.phase==="play"?leftNow():0;return s}
+function snapshot(){const {deck,deckV,end,undo,...s}=G;s.left=G.phase==="play"?leftNow():0;return s}
 function publish(){if(!HOST)return;keep("iv3-game",G);if(db?.connected)db.publish(T+"/state",JSON.stringify(snapshot()),{retain:true})}
 function finish(){
+ G.undo={turn:G.turn,scores:[...G.scores],stats:{...G.stats}};
  const c=counts(G,active(G));G.stats={...G.stats,[active(G)]:c};
  G.scores[active(G)]=(G.scores[active(G)]||0)+G.pts;G.phase="turnend";G.paused=false;G.log.push([G.word,"⏱"])}
 
@@ -270,7 +272,7 @@ async function saveRec(t,blob){
 
 // ---------- suoni ed effetti ----------
 let ac=null,old=null,buzzedAt=0;
-function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume().then(()=>render())}catch(e){}}
+function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")return ac.resume().then(()=>render())}catch(e){}return Promise.resolve()}
 function tone(f,at,d,type="square",v=.25){
  if(ac?.state!=="running")return;
  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
@@ -278,7 +280,7 @@ function tone(f,at,d,type="square",v=.25){
  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
 }
 const SFX={
- buzz(t){if(Date.now()-buzzedAt<1500)return;buzzedAt=Date.now();navigator.vibrate?.(300);if(!playBuzz(t)){tone(311,0,.6);tone(466,0,.6,"sawtooth",.2)}},
+ buzz(t){if(ac?.state!=="running"||Date.now()-buzzedAt<1500)return;buzzedAt=Date.now();navigator.vibrate?.(300);if(!playBuzz(t)){tone(311,0,.6);tone(466,0,.6,"sawtooth",.2)}},
  ok(){tone(784,0,.12,"triangle",.4);tone(1175,.12,.25,"triangle",.4)},
  err(){tone(160,0,.45,"sawtooth",.3)},
  end(){for(const k of[0,.3,.6])tone(220,k,.22,"square",.3)},
@@ -331,19 +333,32 @@ function podium(g){
 }
 const tally=g=>`<div class="card tally">${Array.from({length:g.cfg.n},(_,t)=>{const c=counts(g,t);return `<span class="pill">${tag(g,t)}</span><b aria-label="Esatte ${c.ok}">✔ ${c.ok}</b><b class="x" aria-label="Sbagliate ${c.no}">✘ ${c.no}</b>`}).join("")}</div>`;
 const wordCard=(w,c="")=>`<div class="word ${c}" style="--n:${Math.max(5,w.length)}">${esc(w)}</div>`;
+const EXIT=btn("opts","Esci","quiet bk");
+// si può sempre rifare l'ultimo turno: i punti tornano com'erano prima
+const canBack=()=>G.phase==="play"||(G.phase==="turnend"&&G.undo?.turn===G.turn)||(["ready","final"].includes(G.phase)&&G.undo&&G.undo.turn===G.turn-1);
+function back(){
+ if(!canBack())return;
+ if(G.phase!=="play"){G.turn=G.undo.turn;G.scores=[...G.undo.scores];G.stats={...G.undo.stats};G.undo=null}
+ G.phase="ready";G.paused=false;publish();
+}
+function menu(g){
+ const again=canBack()?btn("redo",{play:"Ferma e rifai questo turno",turnend:"Rifai questo turno"}[g.phase]||"Torna indietro e rifai il turno prima","quiet","data-ask"):"";
+ return `<div class="card">${HOST?`${g.phase==="ready"&&!commands(g)?btn("go","Dai tu il via a questa squadra","quiet"):""}${again}${btn("share","Invita altri giocatori","quiet")}${btn("new","Chiudi la partita per tutti","quiet no2","data-ask")}`
+  :`${g.phase==="play"?"":btn("edit","Cambia o aggiungi posto","quiet")}${btn("leave","Esci dalla squadra","quiet no2")}`}${btn("opts","Resta in partita","quiet go2")}</div>`;
+}
 function game(g){
  const t=active(g),mine=g.players[pid]?.seats[t]||0;
  const cmd=commands(g),sees=mine===2||mine===3||(cmd&&!mine),board=HOST&&!mine;
  const crew=`<div class="crew">${[1,2,3].map(s=>`<div><b>${esc(who(g,t,s)||"Libero")}</b><small>${ROLES[s]}</small></div>`).join("")}</div>`;
  if(g.phase==="final")return podium(g);
- if(g.phase==="ready")return `<div class="big">${mascot(g,t)}</div><h1>${mine?"Tocca a voi, ":"Tocca a: "}${esc(teamName(g,t))}!</h1>${crew}
+ if(g.phase==="ready")return `${EXIT}<div class="big">${mascot(g,t)}</div><h1>${mine?"Tocca a voi, ":"Tocca a: "}${esc(teamName(g,t))}!</h1>${crew}
   ${(mine||cmd)&&!ICONS[g.icons?.[t]]?`<div class="card">${chooser(g,t)}</div>`:""}
   ${mine||(HOST&&![1,2,3].some(s=>who(g,t,s)))?recorder(t):""}
   ${cmd?btn("go","Via!","go"):`<p class="note">${mine?"Pronti a suggerire: una parola a testa.":"Goditi lo spettacolo."}</p>`}${board?tally(g):table(g)}`;
- if(g.phase==="turnend")return `<div class="big">${mascot(g,t)}</div><h1>${esc(teamName(g,t))}: ${g.pts>0?"+":""}${g.pts} ${Math.abs(g.pts)===1?"punto":"punti"}</h1>
+ if(g.phase==="turnend")return `${EXIT}<div class="big">${mascot(g,t)}</div><h1>${esc(teamName(g,t))}: ${g.pts>0?"+":""}${g.pts} ${Math.abs(g.pts)===1?"punto":"punti"}</h1>
   ${HOST?btn("next",g.turn+1>=g.cfg.n*g.cfg.rounds?"Vai al podio":"Prossima squadra","go"):`<p class="note">Il moderatore fa partire la prossima squadra.</p>`}
   ${board?tally(g):`<div class="card">${g.log.map(([w,r])=>`<div class="row"><span>${esc(w)}</span><b>${r}</b></div>`).join("")}</div>${table(g)}`}`;
- let h=`<div class="row"><span class="pill">${tag(g,t)}</span><span class="pts">${g.pts} pt</span></div>
+ let h=`<div class="row">${EXIT}<span class="pill" style="flex:1">${tag(g,t)}</span><span class="pts">${g.pts} pt</span></div>
  <div class="clock"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="15.915" style="r:15.915px"/><circle class="lv" cx="22" cy="22" r="15.915" pathLength="100"/></svg><span id="tm"></span></div>`;
  if(sees)h+=wordCard(g.word);
  else if(g.paused&&mine)h+=wordCard("Dilla!");
@@ -363,13 +378,12 @@ function view(){
   <label class="row"><span>Se sbagli, −1 punto</span><input type="checkbox" data-pen ${G.cfg.pen?"checked":""}></label></div>
   ${picker(G)}<p class="note">Tocca un posto occupato per liberarlo.</p>${btn("freeall","Libera posti, icone e buzzer","quiet",'data-ask')}
   <div class="bar" style="display:grid">${btn("start","Si gioca!","go")}</div>`;
-  const t=active(G),play=G.phase==="play",ready=G.phase==="ready";
-  if(G.phase==="final")return game(G)+btn("new","Nuova partita","go");
-  return game(G)+(opts?`<div class="card">${ready&&!commands(G)?btn("go","Fai partire tu il turno","quiet"):""}${play?btn("redo","Rifai il turno","quiet","data-ask"):btn("share","Invita","quiet")}${btn("new","Esci e torna all'inizio","quiet","data-ask")}${btn("opts","Resta in partita","quiet")}</div>`:btn("opts",seatNow(G)&&(play||ready)?"Esci":"Opzioni moderatore","quiet"));
+  if(G.phase==="final")return game(G)+btn("new","Nuova partita","go")+(canBack()?btn("redo","Torna indietro e rifai l'ultimo turno","quiet","data-ask"):"");
+  return (opts?menu(G):"")+game(G);
  }
  if(!V)return `${LOGO}<p class="note">Mi collego al moderatore…</p>`;
  const mine=mySeats(V);
- if(mine.length&&!editing)return (V.phase==="lobby"?`${LOGO}<h1>Ci sei, ${esc(me.name)}!</h1>${Object.entries(V.players[pid].seats).map(([t,s])=>`<div class="card team" style="${color(+t)}"><div class="hd"><span class="face">${mascot(V,+t)}</span><h2>${esc(teamName(V,+t))}: ${ROLES[s]}</h2></div>${chooser(V,+t)}</div>`).join("")}<p class="note">Aspetta che il moderatore inizi.</p>`:game(V))+(V.phase==="play"?"":btn("edit","Cambia o aggiungi posto","quiet"))+btn("leave","Esci dalla squadra","quiet","data-ask");
+ if(mine.length&&!editing)return (V.phase==="lobby"?`${LOGO}<h1>Ci sei, ${esc(me.name)}!</h1>${Object.entries(V.players[pid].seats).map(([t,s])=>`<div class="card team" style="${color(+t)}"><div class="hd"><span class="face">${mascot(V,+t)}</span><h2>${esc(teamName(V,+t))}: ${ROLES[s]}</h2></div>${chooser(V,+t)}</div>`).join("")}<p class="note">Aspetta che il moderatore inizi.</p>`:(opts?menu(V):"")+game(V))+(["lobby","final"].includes(V.phase)?btn("edit","Cambia o aggiungi posto","quiet")+btn("leave","Esci dalla squadra","quiet","data-ask"):"");
  return `${LOGO}${picker(V)}${mine.length?`<div class="bar" style="display:grid">${btn("done","Fatto","go")}</div>`:""}`;
 }
 let shown="",lastSeq=null,lastScreen="";
@@ -377,7 +391,7 @@ function render(){
  events();
  if(rec)return; // non togliere il tasto da sotto il dito mentre si registra
  const g=HOST?G:V;
- const h=(ac?.state==="running"||!(HOST||Object.values(me.seats).includes(1))?"":btn("sound","🔊 Tocca per attivare i suoni","quiet"))+view()+(online?"":`<p class="note">Connessione in corso… controlla internet.</p>`);
+ const h=(ac?.state==="running"||(g&&g.phase!=="lobby")||!(HOST||Object.values(me.seats).includes(1))?"":btn("sound","🔊 Tocca per attivare i suoni","quiet"))+view()+(online?"":`<p class="note">Connessione in corso… controlla internet.</p>`);
  if(h===shown)return;
  const f=document.activeElement;
  if(f&&f.matches("input:not([type])")&&shown)return; // non disturbare chi scrive
@@ -400,7 +414,7 @@ function clock(){
 
 app.addEventListener("click",e=>{
  const el=e.target.closest("button[data-a]");if(!el)return;
- const a=el.dataset.a,d=el.dataset;unlock();if(a==="sound")return;
+ const a=el.dataset.a,d=el.dataset,ready=unlock();if(a==="sound")return;
  if("ask"in d&&!d.sure){d.sure=1;el.textContent="Sicuro? Tocca di nuovo";return}
  document.activeElement?.blur?.();if(a!=="opts")opts=false;
  if(a==="cfg"){G.cfg[d.k]=Math.min(+d.max,Math.max(+d.min,G.cfg[d.k]+ +d.d));
@@ -425,13 +439,13 @@ app.addEventListener("click",e=>{
  else if(a==="leave"){me.seats={};keep("iv3-me",me);sendMe();if(V)delete V.players[pid]}
  else if(a==="edit")editing=true;
  else if(a==="done")editing=false;
- else if(a==="start"){Object.assign(G,{phase:"ready",turn:0,scores:[],stats:{}});publish()}
- else if(a==="redo"){G.phase="ready";G.paused=false;publish()}
+ else if(a==="start"){Object.assign(G,{phase:"ready",turn:0,scores:[],stats:{},undo:null});publish()}
+ else if(a==="redo")back();
  else if(a==="new"){G.phase="lobby";publish()}
  else if(a==="share"){const u=link();if(navigator.share)navigator.share({title:"Che Intesa!",url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>el.textContent="Link copiato").catch(()=>el.textContent=u);return}
- else{if(Date.now()-lastTap<500)return;lastTap=Date.now();if(a==="buzz")SFX.buzz(active(HOST?G:V));send(a)} // evita il doppio tocco
+ else{if(Date.now()-lastTap<500)return;lastTap=Date.now();if(a==="buzz"){const t=active(HOST?G:V);ready.then(()=>SFX.buzz(t))}send(a)} // evita il doppio tocco
  render();
- if(["start","new","edit","done","next","go"].includes(a))scrollTo(0,0);
+ if(["start","new","edit","done","next","go","opts","redo","leave"].includes(a))scrollTo(0,0);
 });
 app.addEventListener("pointerdown",e=>{const el=e.target.closest("[data-hold]");if(!el||rec)return;e.preventDefault();unlock();startRec(+el.dataset.hold,el)});
 for(const k of["pointerup","pointercancel","blur"])addEventListener(k,stopRec);
@@ -459,6 +473,16 @@ if(HOST&&G.cfg.n>7)G.cfg.n=7;
 if(HOST)me.seats={...G.players[pid]?.seats};
 for(const k of ICONS)if(k.i)new Image().src=`img/${k.i}.webp`;
 render();connect();
+
+// se è uscita una versione nuova, la pagina si aggiorna da sola
+const VER="f00b6ee4";
+async function update(){
+ try{
+  const v=(await(await fetch("version.txt?"+Date.now(),{cache:"no-store"})).text()).trim();
+  if(/^[0-9a-f]{8}$/.test(v)&&v!==VER&&!location.search.includes(v)&&!rec)location.replace(location.pathname+"?v="+v+location.hash);
+ }catch(e){}
+}
+update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)update()});
 </script>
 </body>
 </html>
