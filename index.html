@@ -163,7 +163,7 @@ function finish(){
 
 // azioni di gioco: arrivano dal giocatore 1 di turno oppure dal moderatore
 function act(a){
- if((G.phase==="ready"&&a==="go")||(G.phase==="play"&&a==="restart")){G.phase="play";G.pts=0;G.log=[];G.passes=G.cfg.pass;G.paused=false;G.end=Date.now()+G.cfg.time*1000;nextWord()}
+ if((G.phase==="ready"&&a==="go"&&who(G,active(G),1))||(G.phase==="play"&&a==="restart")){G.phase="play";G.pts=0;G.log=[];G.passes=G.cfg.pass;G.paused=false;G.end=Date.now()+G.cfg.time*1000;nextWord()}
  else if(G.phase==="play"){
   if(!G.paused&&leftNow()<=0)finish();
   else if(a==="buzz"&&!G.paused){G.left=leftNow();G.paused=true}
@@ -295,7 +295,7 @@ function confetti(n){
 function shake(){app.classList.remove("shake");void app.offsetWidth;app.classList.add("shake")}
 // suona solo il telefono che ha il buzzer, così non ci sono doppi suoni; i compagni sentono la vibrazione
 const seatNow=g=>g.players[pid]?.seats[active(g)]||0;
-const commands=g=>seatNow(g)===1||(HOST&&!who(g,active(g),1));
+const commands=g=>seatNow(g)===1; // buzzer e tasti solo al giocatore 1
 const hears=commands;
 function events(){
  const g=HOST?G:V;if(!g)return;
@@ -345,18 +345,18 @@ function back(){
 }
 function menu(g){
  const again=canBack()?btn("redo",{play:"Ferma e rifai questo turno",turnend:"Rifai questo turno"}[g.phase]||"Torna indietro e rifai il turno prima","quiet","data-ask"):"";
- return `<div class="card">${HOST?`${g.phase==="ready"&&!commands(g)?btn("go","Dai tu il via a questa squadra","quiet"):""}${again}${btn("share","Invita altri giocatori","quiet")}${btn("new","Chiudi la partita per tutti","quiet no2","data-ask")}`
+ return `<div class="card">${HOST?`${g.phase==="ready"&&!commands(g)&&who(g,active(g),1)?btn("go","Dai tu il via a questa squadra","quiet"):""}${again}${btn("share","Invita altri giocatori","quiet")}${btn("new","Chiudi la partita per tutti","quiet no2","data-ask")}`
   :`${g.phase==="play"?"":btn("edit","Cambia o aggiungi posto","quiet")}${btn("leave","Esci dalla squadra","quiet no2")}`}${btn("opts","Chiudi opzioni","quiet go2")}</div>`;
 }
 function game(g){
  const t=active(g),mine=g.players[pid]?.seats[t]||0;
- const cmd=commands(g),sees=mine===2||mine===3||(cmd&&!mine),board=HOST&&!mine;
+ const cmd=commands(g),sees=mine===2||mine===3,board=HOST&&!mine;
  const crew=`<div class="crew">${[1,2,3].map(s=>`<div><b>${esc(who(g,t,s)||"Libero")}</b><small>${ROLES[s]}</small></div>`).join("")}</div>`;
  if(g.phase==="final")return podium(g);
  if(g.phase==="ready")return `${EXIT}<div class="big">${mascot(g,t)}</div><h1>${mine?"Tocca a voi, ":"Tocca a: "}${esc(teamName(g,t))}!</h1>${crew}
   ${(mine||cmd)&&!ICONS[g.icons?.[t]]?`<div class="card">${chooser(g,t)}</div>`:""}
-  ${mine||(HOST&&![1,2,3].some(s=>who(g,t,s)))?recorder(t):""}
-  ${cmd?btn("go","Via!","go"):`<p class="note">${mine?"Pronti a suggerire: una parola a testa.":"Goditi lo spettacolo."}</p>`}${board?tally(g):table(g)}`;
+  ${mine?recorder(t):""}
+  ${!who(g,t,1)?`<div class="card"><h2>Manca chi indovina!</h2><p class="note">Qualcuno deve prendere il posto 1 di questa squadra.</p>${HOST?btn("skip","Salta questa squadra","quiet","data-ask"):""}</div>`:cmd?btn("go","Via!","go"):`<p class="note">${mine?"Pronti a suggerire: una parola a testa.":"Goditi lo spettacolo."}</p>`}${board?tally(g):table(g)}`;
  if(g.phase==="turnend")return `${EXIT}<div class="big">${mascot(g,t)}</div><h1>${esc(teamName(g,t))}: ${g.pts>0?"+":""}${g.pts} ${Math.abs(g.pts)===1?"punto":"punti"}</h1>
   ${HOST?btn("next",g.turn+1>=g.cfg.n*g.cfg.rounds?"Vai al podio":"Prossima squadra","go"):`<p class="note">Il moderatore fa partire la prossima squadra.</p>`}
   ${board?tally(g):`<div class="card">${g.log.map(([w,r])=>`<div class="row"><span>${esc(w)}</span><b>${r}</b></div>`).join("")}</div>${table(g)}`}`;
@@ -450,6 +450,7 @@ app.addEventListener("click",e=>{
  else if(a==="done")editing=false;
  else if(a==="start"){Object.assign(G,{phase:"ready",turn:0,scores:[],stats:{},undo:null});publish()}
  else if(a==="redo")back();
+ else if(a==="skip"){G.undo={turn:G.turn,scores:[...G.scores],stats:{...G.stats}};G.turn++;G.phase=G.turn>=G.cfg.n*G.cfg.rounds?"final":"ready";publish()}
  else if(a==="new"){G.phase="lobby";publish()}
  else if(a==="share"){const u=link();if(navigator.share)navigator.share({title:"Che Intesa!",url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>el.textContent="Link copiato").catch(()=>el.textContent=u);return}
  else{if(Date.now()-lastTap<500)return;lastTap=Date.now();if(a==="buzz"){const t=active(HOST?G:V);ready.then(()=>SFX.buzz(t))}send(a)} // evita il doppio tocco
@@ -484,7 +485,7 @@ for(const k of ICONS)if(k.i)new Image().src=`img/${k.i}.webp`;
 render();connect();
 
 // se è uscita una versione nuova, la pagina si aggiorna da sola
-const VER="ba2e561c";
+const VER="f47180fb";
 async function update(){
  try{
   const v=(await(await fetch("version.txt?"+Date.now(),{cache:"no-store"})).text()).trim();
