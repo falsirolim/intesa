@@ -1,0 +1,2 @@
+# Parole della compagnia: una per riga.
+# Le righe che iniziano con # vengono ignorate.
