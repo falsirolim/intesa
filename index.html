@@ -363,15 +363,13 @@ function view(){
   <label class="row"><span>Se sbagli, −1 punto</span><input type="checkbox" data-pen ${G.cfg.pen?"checked":""}></label></div>
   ${picker(G)}<p class="note">Tocca un posto occupato per liberarlo.</p>${btn("freeall","Libera posti, icone e buzzer","quiet",'data-ask')}
   <div class="bar" style="display:grid">${btn("start","Si gioca!","go")}</div>`;
-  // nel proprio turno il moderatore vede solo la sua schermata da giocatore
   const t=active(G),play=G.phase==="play",ready=G.phase==="ready";
   if(G.phase==="final")return game(G)+btn("new","Nuova partita","go");
-  if(seatNow(G)&&(play||ready))return game(G);
-  return game(G)+(opts?`<div class="card">${ready&&!commands(G)?btn("go","Fai partire tu il turno","quiet"):""}${play?btn("redo","Rifai il turno","quiet","data-ask"):btn("share","Invita","quiet")}${btn("new","Termina la partita","quiet","data-ask")}${btn("opts","Chiudi","quiet")}</div>`:btn("opts","Opzioni moderatore","quiet"));
+  return game(G)+(opts?`<div class="card">${ready&&!commands(G)?btn("go","Fai partire tu il turno","quiet"):""}${play?btn("redo","Rifai il turno","quiet","data-ask"):btn("share","Invita","quiet")}${btn("new","Esci e torna all'inizio","quiet","data-ask")}${btn("opts","Resta in partita","quiet")}</div>`:btn("opts",seatNow(G)&&(play||ready)?"Esci":"Opzioni moderatore","quiet"));
  }
  if(!V)return `${LOGO}<p class="note">Mi collego al moderatore…</p>`;
  const mine=mySeats(V);
- if(mine.length&&!editing)return (V.phase==="lobby"?`${LOGO}<h1>Ci sei, ${esc(me.name)}!</h1>${Object.entries(V.players[pid].seats).map(([t,s])=>`<div class="card team" style="${color(+t)}"><div class="hd"><span class="face">${mascot(V,+t)}</span><h2>${esc(teamName(V,+t))}: ${ROLES[s]}</h2></div>${chooser(V,+t)}</div>`).join("")}<p class="note">Aspetta che il moderatore inizi.</p>`:game(V))+(V.phase==="play"?"":btn("edit","Cambia o aggiungi posto","quiet"));
+ if(mine.length&&!editing)return (V.phase==="lobby"?`${LOGO}<h1>Ci sei, ${esc(me.name)}!</h1>${Object.entries(V.players[pid].seats).map(([t,s])=>`<div class="card team" style="${color(+t)}"><div class="hd"><span class="face">${mascot(V,+t)}</span><h2>${esc(teamName(V,+t))}: ${ROLES[s]}</h2></div>${chooser(V,+t)}</div>`).join("")}<p class="note">Aspetta che il moderatore inizi.</p>`:game(V))+(V.phase==="play"?"":btn("edit","Cambia o aggiungi posto","quiet"))+btn("leave","Esci dalla squadra","quiet","data-ask");
  return `${LOGO}${picker(V)}${mine.length?`<div class="bar" style="display:grid">${btn("done","Fatto","go")}</div>`:""}`;
 }
 let shown="",lastSeq=null,lastScreen="";
@@ -424,6 +422,7 @@ app.addEventListener("click",e=>{
  else if(a==="icon"){if(HOST)setIcon(+d.t,+d.i);else db?.publish(T+"/act",JSON.stringify({pid,a,t:+d.t,i:+d.i}),{qos:1})}
  else if(a==="playbuzz"){playBuzz(+d.t);return}
  else if(a==="opts")opts=!opts;
+ else if(a==="leave"){me.seats={};keep("iv3-me",me);sendMe();if(V)delete V.players[pid]}
  else if(a==="edit")editing=true;
  else if(a==="done")editing=false;
  else if(a==="start"){Object.assign(G,{phase:"ready",turn:0,scores:[],stats:{}});publish()}
