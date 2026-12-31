@@ -20,7 +20,7 @@ h1,h2,.d{font-family:Lilita,Fredoka,sans-serif;font-weight:400;line-height:1.05;
 h1{font-size:2.5rem}h2{font-size:1.6rem}
 .note{text-align:center;font-size:1rem}
 .logo{display:flex;justify-content:center;gap:2px;margin:6px 0}
-.logo i{font:normal 3rem/1 Lilita,sans-serif;color:var(--paper);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;animation:hop 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.09s)}
+.logo i{font:normal clamp(2.3rem,11.6vw,3rem)/1 Lilita,sans-serif;color:var(--paper);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;animation:hop 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.09s)}
 .logo i:nth-child(n+5){color:#ffd62e}.logo i:last-child{color:#ff3b57}
 .card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:14px;display:flex;flex-direction:column;gap:10px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -32,6 +32,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:2
 .ok{background:var(--ok);font-size:1.8rem;padding:24px}.no{background:var(--no);font-size:1.5rem;padding:18px}
 .quiet{font:500 1rem Fredoka,sans-serif;padding:9px 12px;box-shadow:0 3px 0 var(--ink)}
 .bk{padding:7px 14px;font-weight:600}main>.bk{align-self:flex-start;margin-bottom:-58px;z-index:1}.no2{background:#ffb3c0}[hidden]{display:none}.go2{background:var(--go)}button.sure{background:#d3122f;color:#fff;font-weight:700}
+.snd{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));right:8px;width:38px;height:38px;padding:0;font-size:1.05rem;border-radius:50%;box-shadow:0 3px 0 var(--ink)}
 .help{align-self:center;width:54px;height:54px;padding:0;border-radius:50%;font-size:2rem;color:#000;background:#fff;border-color:#000;box-shadow:0 4px 0 #000;margin-top:-4px}
 dialog{margin:auto;width:min(92vw,460px);max-height:88dvh;overflow:auto;color:#000;background:#fff;border:3px solid #000;border-radius:22px;padding:20px;font-size:1.08rem}
 dialog::backdrop{background:#0009}
@@ -108,7 +109,6 @@ img{display:block;object-fit:cover}
 <li>nominare marche</li>
 <li>dire più di una parola per volta. Contano come una sola quelle con l'apostrofo ("l'acqua") e i nomi composti ("Emilia-Romagna")</li>
 <li>buttare lì parole a caso: insieme dovete costruire una frase che fili</li>
-<li>restare in silenzio per più di 5 secondi</li>
 <li>parlare dopo il buzzer</li>
 <li>aiutarsi con i gesti</li>
 </ul>
@@ -303,7 +303,7 @@ async function saveRec(t,blob){
 
 // ---------- suoni ed effetti ----------
 let ac=null,old=null,buzzedAt=0;
-function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")return ac.resume().then(()=>render())}catch(e){}return Promise.resolve()}
+function unlock(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();ac.onstatechange=()=>render()}if(ac.state!=="running")return ac.resume().then(()=>render())}catch(e){}return Promise.resolve()}
 function tone(f,at,d,type="square",v=.25){
  if(ac?.state!=="running")return;
  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
@@ -457,7 +457,7 @@ function render(){
  events();
  if(rec)return; // non togliere il tasto da sotto il dito mentre si registra
  const g=HOST?G:V;
- const h=(ac?.state==="running"||(g&&g.phase!=="lobby")||!(HOST||Object.values(me.seats).includes(1))?"":btn("sound","🔊 Tocca per attivare i suoni","quiet"))+view()+(online?"":`<p class="note">Connessione in corso… controlla internet.</p>`);
+ const h=(ac?.state==="running"||(g&&g.phase!=="lobby")||!(HOST||Object.values(me.seats).includes(1))?"":btn("sound","🔊","snd",'aria-label="Attiva i suoni"'))+view()+(online?"":`<p class="note">Connessione in corso… controlla internet.</p>`);
  if(h===shown)return;
  const f=document.activeElement;
  if(f&&f.matches("input:not([type])")&&shown)return; // non disturbare chi scrive
@@ -483,7 +483,7 @@ const rules=document.getElementById("rules");
 rules.addEventListener("click",e=>{if(e.target===rules||e.target.id==="rulesOk")rules.close()}); // anche toccando fuori
 app.addEventListener("click",e=>{
  const el=e.target.closest("button[data-a]");if(!el)return;
- const a=el.dataset.a,d=el.dataset,ready=unlock();if(a==="sound")return;
+ const a=el.dataset.a,d=el.dataset,ready=unlock();if(a==="sound"){ready.then(()=>render());return}
  if(a==="rules"){rules.showModal();rules.scrollTop=0;return}
  if("ask"in d){
   const calm=()=>{clearTimeout(el.back);delete d.sure;el.classList.remove("sure");el.textContent=el.was};
@@ -560,7 +560,7 @@ for(const k of ICONS)if(k.i)new Image().src=`img/${k.i}.webp`;
 render();connect();if(HOST)loadWords();
 
 // se è uscita una versione nuova, la pagina si aggiorna da sola
-const VER="8f0e590b";
+const VER="0135a812";
 async function update(){
  try{
   const v=(await(await fetch("version.txt?"+Date.now(),{cache:"no-store"})).text()).trim();
