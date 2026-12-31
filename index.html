@@ -420,7 +420,7 @@ function game(g){
  if(g.phase==="final")return podium(g);
  if(g.phase==="ready")return `${EXIT}<div class="big">${mascot(g,t)}</div><h1>${mine?"Tocca a voi, ":"Tocca a: "}${esc(teamName(g,t))}!</h1>${crew}
   ${(mine||cmd)&&!ICONS[g.icons?.[t]]?`<div class="card">${chooser(g,t)}</div>`:""}
-  ${mine?recorder(t):""}
+  ${mine===1?recorder(t):""}
   ${!who(g,t,1)?`<div class="card"><h2>Manca chi indovina!</h2><p class="note">Qualcuno deve prendere il posto 1 di questa squadra.</p>${HOST?btn("skip","Salta questa squadra","quiet","data-ask"):""}</div>`:cmd?btn("go","Via!","go"):`<p class="note">${mine?"Pronti a suggerire: una parola a testa.":"Tra poco si parte: goditi lo spettacolo."}</p>`}`;
  if(g.phase==="turnend")return `${EXIT}<div class="big">${mascot(g,t)}</div><h1>${mine?`${esc(teamName(g,t))}: ${g.pts>0?"+":""}${g.pts} ${Math.abs(g.pts)===1?"punto":"punti"}`:"Tempo scaduto!"}</h1>
   ${HOST?btn("next",g.turn+1>=g.cfg.n*g.cfg.rounds?"Vai al podio":"Prossima squadra","go"):`<p class="note">Il moderatore fa partire la prossima squadra.</p>`}
@@ -563,7 +563,7 @@ for(const k of ICONS)if(k.i)new Image().src=`img/${k.i}.webp`;
 render();connect();if(HOST)loadWords();
 
 // se è uscita una versione nuova, la pagina si aggiorna da sola
-const VER="29a6ab40";
+const VER="b3221963";
 async function update(){
  try{
   const v=(await(await fetch("version.txt?"+Date.now(),{cache:"no-store"})).text()).trim();
